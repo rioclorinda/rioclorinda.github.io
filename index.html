@@ -21,6 +21,11 @@ header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em;color:#f
 header h1 span{font-weight:500;color:#a9cbd9}
 .pill{display:inline-flex;gap:8px;align-items:center;background:#ffffff18;border-radius:99px;padding:5px 12px;font-size:14px}
 .pill b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.fresh{font-weight:600}
+.fresh s{width:9px;height:9px;border-radius:50%;background:#3ccf7a;box-shadow:0 0 0 3px #3ccf7a33;text-decoration:none}
+.fresh.old s{background:#f0b429;box-shadow:0 0 0 3px #f0b42933}
+.fresh.stale s{background:#ff6b6b;box-shadow:0 0 0 3px #ff6b6b33}
 .pill i{font-style:normal;background:var(--hi);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13px}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100% - 58px)}
 #map{height:100%;background:#dfe8e2}
@@ -33,7 +38,7 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 <body>
 <header>
  <h1>Río Paraguay <span>· Clorinda, Formosa</span></h1>
- <span class="pill">Puerto Pilcomayo <b id="hH">–</b><i id="hS">…</i><span id="hD"></span></span>
+ <div class="pills"><span class="pill fresh" id="fresh" title="Cuándo revisó este sitio las fuentes oficiales por última vez"><s id="fdot"></s><span id="ftxt">Sitio actualizado…</span></span><span class="pill">Puerto Pilcomayo <b id="hH">–</b><i id="hS">…</i><span id="hD"></span></span></div>
 </header>
 <div class="app">
  <div id="map" aria-label="Mapa de Clorinda con exposición estimada a la crecida"></div>
@@ -97,6 +102,42 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 </style>
   <div id="secs"></div>
 <style>
+.com{padding:18px 18px 6px;border-top:6px solid var(--deep);background:#f7fafb}
+.com .k{font-size:12px;font-weight:700;color:var(--mut);text-transform:none;margin:0}
+.com h2{font-size:19px;line-height:1.2;margin:2px 0 10px;font-weight:800}
+.com p{margin:0 0 10px;font-size:14px}
+.com .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.com .big3 div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.com .big3 strong{display:block;font-size:22px;font-weight:800;color:var(--hi);line-height:1.1}
+.com .big3 span{font-size:12px;color:var(--mut);line-height:1.25;display:block}
+.com h3{font-size:15px;margin:14px 0 6px}
+.com ol{margin:0 0 10px;padding-left:20px;font-size:14px}
+.com ol li{margin-bottom:6px}
+.tel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tel div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.tel b{display:block;font-size:20px;color:var(--deep)}
+.com .fine{font-size:12px;color:var(--mut)}
+</style>
+  <section class="com" aria-labelledby="comT">
+   <p class="k">Comunicado · Escenario extremo</p>
+   <h2 id="comT">Qué podría pasar si el río llega a 11 metros en Puerto Pilcomayo</h2>
+   <p>Es un escenario hipotético, calculado con el mapa de este sitio. Once metros serían varios metros por encima del nivel actual, que ya superó los 7 m y la escala de medición. No es un pronóstico oficial.</p>
+   <div class="big3"><div><strong id="c11z">20 de 23</strong><span>zonas en exposición alta</span></div><div><strong id="c11u">≈3 de 10</strong><span>manzanas urbanas bajo el agua estimada</span></div><div><strong>3 de 3</strong><span>sectores de la ciudad afectados</span></div></div>
+   <p id="c11t">Con 11 m, la exposición alta llegaría a los tres sectores: el casco y los barrios del este de la Ruta 11 (incluido el Centro), los barrios del oeste y Puerto Pilcomayo. Solo quedarían en exposición media 1º de Mayo, 300 Viviendas y Libertad. El cálculo no incluye las defensas ni el bombeo: lo que ocurra en la realidad depende en gran parte de que el anillo de defensas resista.</p>
+   <h3>Recomendaciones para los vecinos</h3>
+   <ol>
+    <li><b>Informate solo por canales oficiales</b> (Defensa Civil y Municipio de Clorinda) y no compartas cifras sin fuente.</li>
+    <li><b>Prepará una mochila de emergencia:</b> documentos en bolsa plástica, medicamentos, linterna, radio a pilas, cargador, agua y alimentos para 72 horas.</li>
+    <li><b>Si vivís en zona baja o cerca de la ribera,</b> acordá desde ahora con tu familia a dónde ir y cómo llegar, pensando en personas mayores, chicos, personas con discapacidad y mascotas.</li>
+    <li><b>Subí a lugares altos</b> muebles, electrodomésticos y papeles importantes.</li>
+    <li><b>Si el agua entra a tu casa,</b> cortá la luz y el gas desde la llave general, solo si podés hacerlo sin tocar agua.</li>
+    <li><b>No camines ni manejes por calles inundadas:</b> la corriente arrastra y puede haber pozos, cables o tapas abiertas.</li>
+    <li><b>Si las autoridades piden evacuar, hacelo sin demora.</b></li>
+   </ol>
+   <div class="tel"><div><b>103</b>Defensa Civil</div><div><b>100</b>Bomberos</div><div><b>101</b>Policía</div><div><b>107</b>Emergencias médicas</div></div>
+   <p class="fine">Comunicado elaborado con la estimación de este sitio, con datos de Prefectura Naval Argentina e INA. No reemplaza las indicaciones de Defensa Civil.</p>
+  </section>
+<style>
 .foot{padding:14px 18px 22px;font-size:12.5px;color:var(--mut)}
 .foot strong{color:var(--ink)}
 .foot a{color:var(--river)}
@@ -112,6 +153,8 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .leaflet-container{font-family:Archivo,system-ui,sans-serif}
 .lbl{background:#fffffff0;border:0;box-shadow:0 1px 3px #0003;font-weight:700;font-size:12px;padding:1px 6px;border-radius:5px;color:var(--ink)}
 .lbl::before{display:none}
+.city{display:block;transform:translate(-50%,-50%);font:800 26px/1 Archivo,sans-serif;letter-spacing:.02em;color:#0b3a52;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff,0 0 14px #fffc}
+.far .city{font-size:20px}
 .far .lbl{display:none}
 .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.45}
 .leaflet-popup-content b{font-size:15px}
@@ -150,8 +193,10 @@ let H=6.86,D=null,G=null;
 
 // mapa
 const map=L.map('map',{zoomControl:true,minZoom:12,maxZoom:18,maxBounds:[[-25.42,-57.82],[-25.21,-57.6]],maxBoundsViscosity:.8}).setView([-25.296,-57.722],14);
-const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
+map.createPane('labels').style.zIndex=450;map.getPane('labels').style.pointerEvents='none';map.createPane('city').style.zIndex=660;map.getPane('city').style.pointerEvents='none';
+const ATT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>';
+const calles=L.layerGroup([L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:ATT}),L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',pane:'labels'})]).addTo(map);
+const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'labels'})]);
 const BM=L.control({position:'topright'});BM.onAdd=()=>{const d=L.DomUtil.create('div','bm');d.innerHTML='<button data-b="c" aria-pressed="true">Calles</button><button data-b="s" aria-pressed="false">Satélite</button>';L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.b==='s';if(s){map.removeLayer(calles);sat.addTo(map)}else{map.removeLayer(sat);calles.addTo(map)}for(const x of d.children)x.setAttribute('aria-pressed',x===b)};return d};BM.addTo(map);
 const GP=L.control({position:'topleft'});GP.onAdd=()=>{const b=L.DomUtil.create('button','gps');b.id='gps';b.setAttribute('aria-pressed','false');b.innerHTML='<i></i>Mi ubicación';L.DomEvent.disableClickPropagation(b);b.onclick=toggleGps;return b};GP.addTo(map);
 let watch=null,meDot=null,meAcc=null,meFirst=true,meLast=null;
@@ -181,8 +226,10 @@ const expo=L.imageOverlay(cv.toDataURL(),[[S0,W0],[N0,E0]],{pane:'exp',opacity:.
 const polys=[],dots=[];
 Z.forEach((z,i)=>{
  if(z.p)polys[i]=L.polygon(z.p,{weight:2,fillOpacity:.12}).on('click',()=>pick(i,false)).addTo(map);
- dots[i]=L.circleMarker([z.la,z.lo],{radius:7,weight:2,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:'top',offset:[0,-8],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
+ const dir=({'25 de Mayo I':['left',[-9,0]],'Soldado José Coronel':['bottom',[0,9]],'Toba':['right',[9,0]],'29 de Septiembre':['left',[-9,0]],'Ribera del Pilcomayo':['right',[9,0]]})[z.n]||['top',[0,-8]];
+ dots[i]=L.circleMarker([z.la,z.lo],{radius:7,weight:2,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
+L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
 const zoomCls=()=>map.getContainer().classList.toggle('far',map.getZoom()<14);map.on('zoomend',zoomCls);zoomCls();
 
 function paint(){
@@ -256,8 +303,8 @@ function spark(S){
 
 let J0=null;
 fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J=>{J0=J;
- D=J.actual;const st=D.h>=D.evac?'Evacuación':D.h>=D.alert?'Alerta':'Normal';
- $('hH').textContent=fmt(D.h)+' m';$('hS').textContent=st;$('hS').style.background=D.h>=D.evac?'#d92f3a':D.h>=D.alert?'#f07a1a':'#2f8f5b';$('hD').textContent=dt(D.at);
+ D=J.actual;setTimeout(fresh,0);const st=D.h>=D.evac?'Evacuación':D.h>=D.alert?'Alerta':'Normal';
+ $('hH').textContent=fmt(D.h)+' m';$('hS').textContent=st;$('hS').style.background=D.h>=D.evac?'#d92f3a':D.h>=D.alert?'#f07a1a':'#2f8f5b';$('hD').textContent='medición '+dt(D.at);
  $('big').innerHTML=fmt(D.h)+'<small> m</small>';
  const c=Math.round((D.h-D.prev)*100),hh=Math.round((T(D.at)-T(D.before))/36e5);
  $('trend').textContent=(c>0?'Sube ':c<0?'Baja ':'Estable ')+(c?Math.abs(c)+' cm en '+hh+' h':'');
@@ -272,6 +319,12 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);paint()});
 render();
+{const n=Z.filter(z=>band(z.b,11)===0).length;$('c11z').textContent=n+' de '+Z.length}
+function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=Math.max(0,Math.round((Date.now()-t)/6e4));
+ const txt=m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h'+(m%60&&m<600?' '+(m%60)+' min':''):'hace '+Math.floor(m/1440)+' d';
+ $('ftxt').textContent='Sitio actualizado '+txt;const f=$('fresh');f.classList.toggle('old',m>=240&&m<720);f.classList.toggle('stale',m>=720);
+ f.title='Este sitio revisó las fuentes oficiales por última vez el '+dt(J0.actualizado)+'. La medición del río es otra cosa: es la fecha que publica Prefectura o el INA.'}
+setInterval(fresh,30000);
 }
 </script>
 </body>
