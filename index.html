@@ -162,6 +162,11 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .bm{background:#fff;border-radius:8px;box-shadow:0 1px 5px #0004;display:flex;overflow:hidden}
 .bm button{border:0;background:#fff;padding:8px 12px;font-weight:700;font-size:13px;min-height:38px}
 .bm button[aria-pressed=true]{background:var(--deep);color:#fff}
+.fsb{background:#fff;border:0;border-radius:8px;box-shadow:0 1px 5px #0004;padding:9px 12px;font-weight:800;font-size:13px;min-height:40px;margin-top:8px!important;color:var(--ink)}
+body.fs #map{position:fixed!important;inset:0;height:100%!important;width:100%;z-index:2000}
+body.fs{overflow:hidden}
+.pill>*{white-space:nowrap}
+@media(max-width:600px){header{padding:8px 12px;min-height:0}header h1{font-size:16px}.pill{font-size:12.5px;padding:4px 10px;gap:6px;flex-wrap:wrap}.pill b{font-size:15px}.pill i{font-size:12px}}
 .gps{background:#fff;border:0;border-radius:8px;box-shadow:0 1px 5px #0004;padding:9px 13px;font-weight:800;font-size:14px;min-height:42px;display:flex;gap:7px;align-items:center;color:var(--ink)}
 .gps[aria-pressed=true]{background:#1261d6;color:#fff}
 .gps i{width:12px;height:12px;border-radius:50%;background:#1261d6;box-shadow:0 0 0 3px #1261d633}
@@ -192,12 +197,14 @@ const W0=-57.765,E0=-57.632,N0=-25.243,S0=-25.385,GW=560,GH=658;
 let H=6.86,D=null,G=null;
 
 // mapa
-const map=L.map('map',{zoomControl:true,minZoom:12,maxZoom:18,maxBounds:[[-25.42,-57.82],[-25.21,-57.6]],maxBoundsViscosity:.8}).setView([-25.296,-57.722],14);
+const map=L.map('map',{zoomControl:true,minZoom:11,maxZoom:18,maxBounds:[[-25.5,-57.95],[-25.1,-57.5]],maxBoundsViscosity:.8}).setView([-25.296,-57.722],14);
 map.createPane('labels').style.zIndex=450;map.getPane('labels').style.pointerEvents='none';map.createPane('city').style.zIndex=660;map.getPane('city').style.pointerEvents='none';
-const ATT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>';
-const calles=L.layerGroup([L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:ATT}),L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',pane:'labels'})]).addTo(map);
+const ATT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:ATT}).addTo(map);
 const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'labels'})]);
 const BM=L.control({position:'topright'});BM.onAdd=()=>{const d=L.DomUtil.create('div','bm');d.innerHTML='<button data-b="c" aria-pressed="true">Calles</button><button data-b="s" aria-pressed="false">Satélite</button>';L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.b==='s';if(s){map.removeLayer(calles);sat.addTo(map)}else{map.removeLayer(sat);calles.addTo(map)}for(const x of d.children)x.setAttribute('aria-pressed',x===b)};return d};BM.addTo(map);
+const FS=L.control({position:'topright'});FS.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='fsb';b.textContent='⤢ Pantalla completa';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=document.body.classList.toggle('fs');b.textContent=on?'✕ Salir':'⤢ Pantalla completa';setTimeout(()=>map.invalidateSize(),60)};return b};FS.addTo(map);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))$('fsb').click()});
 const GP=L.control({position:'topleft'});GP.onAdd=()=>{const b=L.DomUtil.create('button','gps');b.id='gps';b.setAttribute('aria-pressed','false');b.innerHTML='<i></i>Mi ubicación';L.DomEvent.disableClickPropagation(b);b.onclick=toggleGps;return b};GP.addTo(map);
 let watch=null,meDot=null,meAcc=null,meFirst=true,meLast=null;
 function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';d.setAttribute('role','status');map.getContainer().appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000)}
@@ -222,7 +229,7 @@ L.marker([-25.268,-57.692],{pane:'py',interactive:false,icon:L.divIcon({classNam
 L.polyline(GEO.rn11,{color:'#6b3e10',weight:4,opacity:.75}).bindTooltip('Ruta Nacional 11',{sticky:true}).addTo(map);
 L.polyline(GEO.a011,{color:'#6b3e10',weight:3,opacity:.6,dashArray:'6 5'}).bindTooltip('Acceso a Puerto Pilcomayo (A011)',{sticky:true}).addTo(map);
 const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const cx=cv.getContext('2d'),img=cx.createImageData(GW,GH);
-const expo=L.imageOverlay(cv.toDataURL(),[[S0,W0],[N0,E0]],{pane:'exp',opacity:.85,interactive:false}).addTo(map);
+const expo=L.imageOverlay(cv.toDataURL(),[[S0,W0],[N0,E0]],{pane:'exp',opacity:.72,interactive:false}).addTo(map);
 const polys=[],dots=[];
 Z.forEach((z,i)=>{
  if(z.p)polys[i]=L.polygon(z.p,{weight:2,fillOpacity:.12}).on('click',()=>pick(i,false)).addTo(map);
