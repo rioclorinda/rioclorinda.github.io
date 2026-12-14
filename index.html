@@ -44,7 +44,8 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 .big small{font-size:18px;color:var(--mut)}
 .lvl p{margin:0;font-size:13px;color:var(--mut)}
 .lvl .tr{font-weight:700;color:var(--ink);font-size:15px}
-#spark{width:100%;height:46px;display:block;grid-column:1/-1;margin-top:6px}
+#spark{width:100%;height:120px;display:block;grid-column:1/-1;margin-top:8px}
+#spark text{font-size:10px;fill:var(--mut);font-family:Archivo,sans-serif}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
 .note a{color:var(--river);font-weight:600}
 .alerta{background:#fdecec;border-left:5px solid var(--hi);border-radius:8px;padding:11px 13px;margin:0 0 12px;font-size:13.5px;line-height:1.45;color:#5a1216}
@@ -74,9 +75,9 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 </style>
   <div class="blk">
    <h2>Simular la altura del río</h2>
-   <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1000" step="1" aria-label="Altura simulada en metros"></div>
+   <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1100" step="1" aria-label="Altura simulada en metros"></div>
    <div class="pre" id="pre"></div>
-   <button id="play">▶ Ver subir el río de 5 a 9 m</button>
+   <button id="play">▶ Ver subir el río de 5 a 11 m</button>
    <div class="counts" id="counts"></div>
    <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span></div>
   </div>
@@ -234,21 +235,27 @@ $('lv').addEventListener('input',e=>set(+e.target.value/100));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.v)});
 let anim=null;
 $('play').addEventListener('click',()=>{
- if(anim){cancelAnimationFrame(anim);anim=null;$('play').textContent='▶ Ver subir el río de 5 a 9 m';return}
+ if(anim){cancelAnimationFrame(anim);anim=null;$('play').textContent='▶ Ver subir el río de 5 a 11 m';return}
  let v=5,last=0;$('play').textContent='■ Detener';
- const step=t=>{if(t-last>70){last=t;v=Math.round((v+.05)*100)/100;set(v)}if(v<9)anim=requestAnimationFrame(step);else{anim=null;$('play').textContent='▶ Ver subir el río de 5 a 9 m'}};
+ const step=t=>{if(t-last>70){last=t;v=Math.round((v+.05)*100)/100;set(v)}if(v<11)anim=requestAnimationFrame(step);else{anim=null;$('play').textContent='▶ Ver subir el río de 5 a 11 m'}};
  anim=requestAnimationFrame(step);
 });
 
 function spark(S){
- const svg=$('spark'),W=svg.clientWidth||340,Hh=46,s=S.filter(([t])=>T(t)>=T(D.at)-30*864e5);
- const min=Math.min(...s.map(p=>p[1]))-.1,max=Math.max(D.evac,...s.map(p=>p[1]))+.1;
- const x=t=>4+(T(t)-T(s[0][0]))/(T(D.at)-T(s[0][0]))*(W-8),y=h=>Hh-4-(h-min)/(max-min)*(Hh-8);
+ const svg=$('spark'),W=svg.clientWidth||340,Hh=120,L=26,s=S.filter(([t])=>T(t)>=T(D.at)-30*864e5);
+ const min=0,max=11,est=(J0&&J0.aviso&&J0.pilcomayo_estado==='S/E')?J0.aviso.estimado:null;
+ const x=t=>L+(T(t)-T(s[0][0]))/(T(D.at)-T(s[0][0]))*(W-L-6),y=h=>Hh-6-(h-min)/(max-min)*(Hh-12);
+ let g='';
+ for(const v of [0,3,6,9,11])g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#dbe4e8"/><text x="'+(L-4)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+' m</text>';
+ g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(D.alert)+'" y2="'+y(D.alert)+'" stroke="#f07a1a" stroke-dasharray="3 3"/><line x1="'+L+'" x2="'+W+'" y1="'+y(D.evac)+'" y2="'+y(D.evac)+'" stroke="#d92f3a" stroke-dasharray="4 3"/>';
  const p=s.map(([t,h],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(h).toFixed(1)).join('');
- svg.setAttribute('viewBox','0 0 '+W+' '+Hh);
- svg.innerHTML='<line x1="0" x2="'+W+'" y1="'+y(D.evac)+'" y2="'+y(D.evac)+'" stroke="#d92f3a" stroke-dasharray="4 4"/><path d="'+p+' L'+x(D.at)+' '+Hh+' L4 '+Hh+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(D.at)+'" cy="'+y(D.h)+'" r="4" fill="#0b3a52"/>';
+ g+='<path d="'+p+' L'+x(D.at)+' '+y(0)+' L'+L+' '+y(0)+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(D.at)+'" cy="'+y(D.h)+'" r="4" fill="#0b3a52"/>';
+ if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">~'+fmt(est)+' estimado</text>';
+ svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=g;
 }
-fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J=>{
+
+let J0=null;
+fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J=>{J0=J;
  D=J.actual;const st=D.h>=D.evac?'Evacuación':D.h>=D.alert?'Alerta':'Normal';
  $('hH').textContent=fmt(D.h)+' m';$('hS').textContent=st;$('hS').style.background=D.h>=D.evac?'#d92f3a':D.h>=D.alert?'#f07a1a':'#2f8f5b';$('hD').textContent=dt(D.at);
  $('big').innerHTML=fmt(D.h)+'<small> m</small>';
@@ -257,7 +264,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('when').textContent='Medido el '+dt(D.at)+' · '+st.toLowerCase();
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
  $('stale').innerHTML=(age>12?'Dato con '+Math.round(age)+' h de demora'+(J.pilcomayo_estado&&!/CRECE|BAJA|ESTAC/.test(J.pilcomayo_estado)?' (Prefectura informa '+J.pilcomayo_estado+')':'')+'. ':'')+'<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Ver Prefectura</a>';
-  const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9]];
+  const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
  if(A&&J.pilcomayo_estado==='S/E'){const av=$('aviso');av.hidden=false;av.innerHTML='<b></b><span></span> <a target="_blank" rel="noopener"></a>';av.querySelector('b').textContent=A.titulo;av.querySelector('span').textContent=A.texto;const ln=av.querySelector('a');ln.href=A.url;ln.textContent='Fuente: '+A.fuente;
   $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Estimado · '+fmt(A.estimado),A.estimado]);$('hS').textContent='Escala superada';$('hH').textContent='+7 m';}}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
