@@ -20,7 +20,7 @@ Es una **estimación orientativa**. No confirma calles inundadas ni zonas segura
 
 ## Fuentes
 
-- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://alerta.ina.gob.ar/a5/obs/puntual/series/55)
+- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://www.hidraulica.gob.ar/nivhidr.php)
 - Relieve: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 - Barrios: [ReNaBaP 2023](https://www.argentina.gob.ar/obras-publicas/sisu/renabap/mapa) (CC BY)
 - Mapa base: © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) · Imágenes satelitales © Esri
