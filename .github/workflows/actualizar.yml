@@ -2,7 +2,7 @@ name: Actualizar altura del río
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # cada 3 horas (hora UTC)
+    - cron: "23 */3 * * *"   # cada 3 horas (hora UTC)
   workflow_dispatch:          # botón "Run workflow" para correrlo a mano
 
 permissions:
