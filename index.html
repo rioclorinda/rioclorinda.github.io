@@ -47,9 +47,13 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 #spark{width:100%;height:46px;display:block;grid-column:1/-1;margin-top:6px}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
 .note a{color:var(--river);font-weight:600}
+.alerta{background:#fdecec;border-left:5px solid var(--hi);border-radius:8px;padding:11px 13px;margin:0 0 12px;font-size:13.5px;line-height:1.45;color:#5a1216}
+.alerta b{display:block;font-size:15px;color:#9b151d;margin-bottom:3px}
+.alerta a{color:#9b151d;font-weight:700}
 </style>
   <div class="blk">
-   <h2>Altura oficial del río</h2>
+   <div class="alerta" id="aviso" hidden></div>
+   <h2>Último valor oficial medido</h2>
    <div class="lvl"><div class="big" id="big">–</div><div><p class="tr" id="trend"></p><p id="when"></p><p>Alerta 5,35 m · Evacuación 6,00 m</p></div><svg id="spark" aria-hidden="true"></svg></div>
    <p class="note" id="stale"></p>
   </div>
@@ -253,8 +257,11 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('when').textContent='Medido el '+dt(D.at)+' · '+st.toLowerCase();
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
  $('stale').innerHTML=(age>12?'Dato con '+Math.round(age)+' h de demora'+(J.pilcomayo_estado&&!/CRECE|BAJA|ESTAC/.test(J.pilcomayo_estado)?' (Prefectura informa '+J.pilcomayo_estado+')':'')+'. ':'')+'<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Ver Prefectura</a>';
- $('pre').innerHTML=[['Actual · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9]].map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
- spark(J.serie);set(D.h);
+  const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9]];
+ if(A&&J.pilcomayo_estado==='S/E'){const av=$('aviso');av.hidden=false;av.innerHTML='<b></b><span></span> <a target="_blank" rel="noopener"></a>';av.querySelector('b').textContent=A.titulo;av.querySelector('span').textContent=A.texto;const ln=av.querySelector('a');ln.href=A.url;ln.textContent='Fuente: '+A.fuente;
+  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Estimado · '+fmt(A.estimado),A.estimado]);$('hS').textContent='Escala superada';$('hH').textContent='+7 m';}}
+ $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
+ spark(J.serie);set(ini);
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);paint()});
 render();
