@@ -1,0 +1,34 @@
+name: Terreno zona sur (una vez)
+
+on:
+  push:
+    paths:
+      - scripts/terreno_sur.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  terreno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Bajar el repositorio
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sitio
+      - name: Calcular terreno
+        working-directory: sitio
+        timeout-minutes: 15
+        run: python3 scripts/terreno_sur.py
+      - name: Guardar
+        working-directory: sitio
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git add dem_sur.json
+          git commit -m "Terreno de la zona sur (Riacho Negro)" || exit 0
+          git pull --rebase -q
+          git push
