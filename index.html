@@ -33,6 +33,7 @@ header h1 span{font-weight:500;color:#a9cbd9}
 .pill i{font-style:normal;background:var(--hi);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13px}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100% - 58px)}
 #map{height:100%;background:#dfe8e2}
+.outlab span{display:block;text-align:center;background:#fffd;border:1px solid #5b6670;border-radius:6px;padding:3px 6px;font-size:12px;color:#2b3238;font-weight:600}
 .app{position:relative}
 #sim{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:1500;background:#fff;border-left:5px solid #f07a1a;border-radius:8px;box-shadow:0 2px 10px #0003;padding:8px 14px;font-size:14px;max-width:min(560px,90vw);line-height:1.35;pointer-events:none}
 #sim.hi{border-left-color:#8e1220}
@@ -369,6 +370,9 @@ Z.forEach((z,i)=>{
  dots[i]=L.circleMarker([z.la,z.lo],{radius:7,weight:2,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
 L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
+L.polygon([[[-60,-75],[-60,-40],[10,-40],[10,-75]],[[N0,W0],[N0,E0],[S0,E0],[S0,W0]]],{stroke:false,fillColor:'#5b6670',fillOpacity:.28,interactive:false}).addTo(map);
+L.rectangle([[S0,W0],[N0,E0]],{color:'#5b6670',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).addTo(map);
+L.marker([S0,(W0+E0)/2],{interactive:false,icon:L.divIcon({className:'outlab',html:'<span>Fuera de esta zona el mapa no calcula la exposición<br>(por ejemplo, Riacho Negro). Sin color no significa sin riesgo.</span>',iconSize:[250,40],iconAnchor:[125,-6]})}).addTo(map);
 const ringLine=L.polygon(RING,{color:'#2f6aa3',weight:2.5,dashArray:'7 5',fill:false,interactive:true}).bindTooltip('Anillo de defensas (trazado aproximado)',{sticky:true}).addTo(map);
 const zoomCls=()=>map.getContainer().classList.toggle('far',map.getZoom()<14);map.on('zoomend',zoomCls);zoomCls();
 
