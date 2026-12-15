@@ -274,7 +274,9 @@ body.fs{overflow:hidden}
 .gps[aria-pressed=true]{background:#1261d6;color:#fff}
 .gps i{width:12px;height:12px;border-radius:50%;background:#1261d6;box-shadow:0 0 0 3px #1261d633}
 .gps[aria-pressed=true] i{background:#fff}
-.me{width:18px;height:18px;border-radius:50%;background:#1261d6;border:3px solid #fff;box-shadow:0 0 0 6px #1261d64d,0 2px 6px #0006}
+.me{width:22px;height:22px;margin:-2px;border-radius:50%;background:#1261d6;border:3px solid #fff;box-shadow:0 2px 6px #0006;position:relative}
+.me::after{content:'';position:absolute;inset:-12px;border-radius:50%;background:#1261d6;opacity:.35;animation:mep 1.8s ease-out infinite}
+@keyframes mep{0%{transform:scale(.4);opacity:.5}100%{transform:scale(1.4);opacity:0}}
 .toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;background:#0e2430;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:90%;box-shadow:0 4px 14px #0005}
 </style>
 <script src="vendor/leaflet.js"></script>
@@ -346,7 +348,7 @@ function meInfo(){if(!meLast||!meDot)return;const {la,lo,acc}=meLast,v=ground(la
  if(v===null)html+='Estás fuera del área del mapa de Clorinda.';else if(v===253)html+='Estás del lado paraguayo: el cálculo vale solo para el lado argentino.';else if(v===255)html+='El punto cae sobre el río o agua permanente.';
  else if(useDef&&inRing(la,lo))html+=tag(4)+'<br>'+PROT;
  else{const c=band(v,H),d=(v-H*10)/10;html+=tag(c)+'<br>'+(d<=0?'Tu terreno está unos '+fmt(-d)+' m por debajo':'Tu terreno está unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m.'}
- html+='<br><small>Estimación. Seguí los avisos de Defensa Civil.</small>';meDot.bindPopup(html,{autoPan:false});if(meDot.isPopupOpen())meDot.setPopupContent(html)}
+ html+='<br><small>Estimación. Seguí los avisos de Defensa Civil.</small>';meDot.bindPopup(html,{autoPan:true,autoPanPaddingTopLeft:[60,120],autoPanPaddingBottomRight:[20,20],maxWidth:280});if(meDot.isPopupOpen())meDot.setPopupContent(html)}
 function toggleGps(){const b=document.getElementById('gps');
  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;b.setAttribute('aria-pressed','false');if(meDot){map.removeLayer(meDot);map.removeLayer(meAcc);meDot=meAcc=null}meLast=null;return}
  if(!navigator.geolocation||!window.isSecureContext){toast('Este navegador no permite usar la ubicación.');return}
@@ -355,7 +357,7 @@ function toggleGps(){const b=document.getElementById('gps');
   if(!meDot){meAcc=L.circle([la,lo],{radius:acc,color:'#1261d6',weight:1.5,fillOpacity:.1,dashArray:'4 3',interactive:false}).addTo(map);meDot=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:5000}).addTo(map)}
   else{meDot.setLatLng([la,lo]);meAcc.setLatLng([la,lo]).setRadius(acc)}
   meInfo();
-  if(meFirst){meFirst=false;const tt=document.getElementById('toast');if(tt)tt.hidden=true;const inside=la<N0&&la>S0&&lo>W0&&lo<E0;if(inside){map.setView([la,lo],16);meDot.openPopup()}else toast('Estás fuera del área de Clorinda. Igual podés explorar el mapa.')}
+  if(meFirst){meFirst=false;const tt=document.getElementById('toast');if(tt)tt.hidden=true;const inside=la<N0&&la>S0&&lo>W0&&lo<E0;if(inside){const pt=map.project([la,lo],16).subtract([0,map.getSize().y*.2]);map.setView(map.unproject(pt,16),16,{animate:false});setTimeout(()=>meDot.openPopup(),50)}else toast('Estás fuera del área de Clorinda. Igual podés explorar el mapa.')}
  },e=>{toast(e.code===1?'No diste permiso de ubicación. Activalo en el navegador para usar esta función.':'No se pudo obtener tu ubicación. Probá de nuevo al aire libre.');navigator.geolocation.clearWatch(watch);watch=null;b.setAttribute('aria-pressed','false')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 map.createPane('exp').style.zIndex=350;map.createPane('py').style.zIndex=360;
@@ -372,7 +374,7 @@ let G2=null,PY2=null;
 const polys=[],dots=[];
 Z.forEach((z,i)=>{
  if(z.p)polys[i]=L.polygon(z.p,{weight:1.2,opacity:.55,dashArray:'2 4',lineCap:'round',fillOpacity:.07}).on('click',()=>pick(i,false)).on('mouseover',e=>e.target.setStyle({opacity:.9,fillOpacity:.16})).on('mouseout',e=>e.target.setStyle({opacity:.55,fillOpacity:.07})).addTo(map);
- const dir=({'25 de Mayo I':['left',[-9,0]],'Soldado José Coronel':['bottom',[0,9]],'Toba':['right',[9,0]],'29 de Septiembre':['left',[-9,0]],'Ribera del Pilcomayo':['right',[9,0]]})[z.n]||['top',[0,-8]];
+ const dir=({'25 de Mayo I':['left',[-12,0]],'Soldado José Coronel':['bottom',[0,12]],'Toba':['right',[12,0]],'29 de Septiembre':['left',[-12,0]],'Ribera del Pilcomayo':['right',[12,0]]})[z.n]||['top',[0,-11]];
  dots[i]=L.circleMarker([z.la,z.lo],{radius:9,weight:2.5,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
 L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
