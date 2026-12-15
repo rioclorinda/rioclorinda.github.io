@@ -124,7 +124,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
    <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1100" step="1" aria-label="Altura simulada en metros"></div>
    <div class="pre" id="pre"></div>
    <button id="play">▶ Ver subir el río de 5 a 11 m</button>
-   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span><span><i style="background:#2f8f5b"></i>Sin exposición al río</span></div>
+   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span><span><i style="background:#2f8f5b"></i>Sin exposición al río</span><span><i style="background:#785aaa"></i>Terreno bajo: puede anegarse por lluvia o riachos</span></div>
    <label class="sw"><input type="checkbox" id="deft" checked><span></span>Considerar las defensas de la ciudad</label>
    <p class="swn" id="defn">Dentro del anillo de defensas (línea azul punteada) el río no entra mientras las defensas resistan. Desactivá esta opción para ver qué pasaría si fallaran.</p>
    <label class="sw"><input type="checkbox" id="pyt"><span></span>Mostrar Paraguay (aproximado)</label>
@@ -331,7 +331,7 @@ const W2=-57.841475,S2=-25.458373860182373,GW2=882,GH2=340;
 let H=6.86,D=null,G=null;
 
 // mapa
-const map=L.map('map',{zoomControl:true,minZoom:11,maxZoom:18,maxBounds:[[-25.5,-57.95],[-25.1,-57.5]],maxBoundsViscosity:.8}).setView([-25.296,-57.722],14);
+const map=L.map('map',{zoomControl:true,minZoom:11,maxZoom:18,maxBounds:[[-25.5,-57.95],[-25.1,-57.5]],maxBoundsViscosity:.8}).fitBounds([[-25.33,-57.74],[-25.262,-57.695]]);
 map.createPane('labels').style.zIndex=450;map.getPane('labels').style.pointerEvents='none';map.createPane('city').style.zIndex=660;map.getPane('city').style.pointerEvents='none';
 const ATT='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:ATT}).addTo(map);
@@ -409,7 +409,7 @@ function paintGrid(key,Gx,PYx,INx,gw,imgx,cxx,cvx,ov){
   const d=v-w;if(d>40){a[j+3]=0;continue}
   let c,al;
   if(useDef&&INx&&INx[i]&&k===1){if(d<=25){a[j]=47;a[j+1]=106;a[j+2]=163;a[j+3]=d<=10?70:40}else a[j+3]=0;continue}
-  if(!RCH[i]){a[j+3]=0;continue}
+  if(!RCH[i]){if(d<=25&&k===1){a[j]=120;a[j+1]=90;a[j+2]=170;a[j+3]=d<=10?120:70}else a[j+3]=0;continue}
   if(d<=10){const t=Math.min(1,Math.max(0,(10-d)/30));c=[217-t*75,47-t*30,58-t*36];al=150+t*80}
   else if(d<=25){c=[240,122,26];al=135}else{c=[226,173,0];al=95}
   a[j]=c[0];a[j+1]=c[1];a[j+2]=c[2];a[j+3]=al*k}
