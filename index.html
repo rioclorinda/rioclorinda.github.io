@@ -133,6 +133,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .zl button:hover{background:var(--bg)}
 .zl i{width:12px;height:12px;border-radius:50%}
 .zl small{display:block;color:var(--mut);font-size:12px}
+.zl small.rep{color:#7a4f0c;background:#fbf3e2;border-radius:5px;padding:2px 6px;margin-top:3px;line-height:1.35}
 .badge{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff}
 </style>
 <style>
@@ -247,6 +248,8 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .far .lbl{display:none}
 .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.45}
 .leaflet-popup-content b{font-size:15px}
+.prep{margin-top:6px;background:#fbf3e2;color:#5b3c09;border-radius:6px;padding:5px 8px;font-size:13px}
+.prep b{font-size:13px}
 .ptag{display:inline-block;color:#fff;font-weight:700;border-radius:6px;padding:1px 8px;font-size:13px;margin:4px 0}
 .bm{background:#fff;border-radius:8px;box-shadow:0 1px 5px #0004;display:flex;overflow:hidden}
 .bm button{border:0;background:#fff;padding:8px 12px;font-weight:700;font-size:13px;min-height:38px}
@@ -298,9 +301,20 @@ const inRing=(la,lo)=>{let c=false;for(let i=0,j=RING.length-1;i<RING.length;j=i
 let useDef=true,IN=null;
 const band=(b,h)=>{const d=b-h*10;return d<=10?0:d<=25?1:d<=40?2:3};
 const SEC=[
+ ['Norte · zona del riacho Porteño','Barrios bajos junto al riacho Porteño, fuera del anillo urbano. Hoy es una de las zonas con más riesgo según el Municipio. El mapa puede mostrar menos riesgo del real acá, porque no incluye el riacho Porteño ni la lluvia: guiate por lo informado.'],
  ['Oeste de la Ruta 11','Tierras más altas y urbanización más nueva.'],
- ['Casco y este de la Ruta 11','Ciudad histórica y barrios del sudeste. La mayor parte está dentro del anillo de defensas.'],
- ['Puerto Pilcomayo y acceso','Ribera del río Paraguay, la zona más baja.']];
+ ['Casco urbano','Centro y barrios dentro del anillo de defensas. El río no entra mientras las defensas resistan; el riesgo es la lluvia acumulada si el bombeo no alcanza.'],
+ ['Sur · Ruta A011 y Puerto Pilcomayo','Fuera del anillo de defensas, sobre la ribera del río Paraguay. Es la zona más baja y la primera afectada.']];
+const SECN={'Porteño Norte':0,'El Porteñito':0,'Guadalupe':0,'Porteño Sur':0,'San Miguel':1,'Don Antonio Montoya':1,'Villa 49':1,'300 Viviendas':1,'1º de Mayo':1,'Soldado José Coronel':3,'Garcete Cué':3,'ACA':3,'Acceso a Puerto Pilcomayo':3,'Puerto Pilcomayo':3};
+const REP={
+ 'Porteño Norte':'Entre los barrios más expuestos (La Nación, 14/12).',
+ 'Porteño Sur':'El agua avanzó hasta cerca de una de las avenidas principales (El Litoral, 14/12).',
+ 'Guadalupe':'El Municipio prevé evacuar 150 familias según cómo siga el río (14/12).',
+ 'El Porteñito':'El Municipio prevé evacuar 53 familias según cómo siga el río (14/12).',
+ '25 de Mayo':'Anegamientos por lluvia: con las compuertas cerradas, el agua sale solo por bombeo (Municipio, 14/12).',
+ 'Acceso a Puerto Pilcomayo':'Casi 600 familias evacuadas entre el km 4 y el 11 (Municipio, 14/12).',
+ 'Puerto Pilcomayo':'Uno de los primeros sectores afectados por la crecida (Gobierno de Formosa, dic.).'};
+Z.forEach(z=>{z.s=SECN[z.n]??2});
 const W0=-57.765,E0=-57.632,N0=-25.243,S0=-25.385,GW=560,GH=658;
 let H=6.86,D=null,G=null;
 
@@ -351,7 +365,7 @@ const ringLine=L.polygon(RING,{color:'#2f6aa3',weight:2.5,dashArray:'7 5',fill:f
 const zoomCls=()=>map.getContainer().classList.toggle('far',map.getZoom()<14);map.on('zoomend',zoomCls);zoomCls();
 
 const zin=Z.map(z=>inRing(z.la,z.lo));
-const zb=i=>useDef&&zin[i]?4:band(Z[i].b,H);
+const zb=i=>{const r=band(Z[i].b,H);return useDef&&zin[i]&&r<3?4:r};
 const PROT='Está dentro del anillo de defensas de la ciudad (trazado aproximado). El río no entra mientras las defensas resistan; el riesgo es el agua de lluvia que se acumula si el bombeo no alcanza.';
 function paint(){
  if(!G)return;const a=img.data,w=H*10;
@@ -380,7 +394,7 @@ map.on('click',e=>{
 });
 function pick(i,fly=true){
  const z=Z[i],c=zb(i),raw=band(z.b,H),enter=Math.max(0,(z.b-10)/10);
- const html='<b>'+z.n+'</b><br><small>'+SEC[z.s][0]+'</small><br>'+tag(c)+'<br>'+(c===4?PROT+'<br><small>Sin defensas, con '+fmt(H)+' m tendría exposición '+(raw===3?'nula':CAT[raw][0].toLowerCase())+' (alta desde '+fmt(enter)+' m).</small>':'Con '+fmt(H)+' m. Pasa a alta desde <b>'+fmt(enter)+' m</b>.')+(z.p?'<br><small>Sector registrado en ReNaBaP</small>':'');
+ const html='<b>'+z.n+'</b><br><small>'+SEC[z.s][0]+'</small><br>'+tag(c)+'<br>'+(c===4?PROT+'<br><small>Sin defensas, con '+fmt(H)+' m tendría exposición '+(raw===3?'nula':CAT[raw][0].toLowerCase())+' (alta desde '+fmt(enter)+' m).</small>':'Con '+fmt(H)+' m. Pasa a alta desde <b>'+fmt(enter)+' m</b>.')+(REP[z.n]?'<div class="prep"><b>Informado:</b> '+REP[z.n]+'</div>':'')+(z.p?'<br><small>Sector registrado en ReNaBaP</small>':'');
  if(fly)map.flyTo([z.la,z.lo],16,{duration:.6});
  L.popup().setLatLng([z.la,z.lo]).setContent(html).openOn(map);
 }
@@ -396,7 +410,7 @@ function render(){
  $('secs').innerHTML=SEC.map(([t,s],k)=>{
   const list=Z.map((z,i)=>({z,i})).filter(o=>o.z.s===k).sort((a,b)=>a.z.b-b.z.b);
   const hi=list.filter(o=>zb(o.i)===0).length;
-  return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(hi?CAT[0][1]:CAT[3][1])+'">'+hi+' en alta</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10)/10))+' m</small></span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
+  return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(hi?CAT[0][1]:CAT[3][1])+'">'+hi+' en alta</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10)/10))+' m</small>'+(REP[z.n]?'<small class="rep">Informado: '+REP[z.n]+'</small>':'')+'</span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
  cancelAnimationFrame(frame);frame=requestAnimationFrame(paint);
  if(typeof meInfo==='function')meInfo();
 }
