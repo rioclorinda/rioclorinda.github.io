@@ -61,6 +61,9 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 #spark text{font-size:10px;fill:var(--mut);font-family:Archivo,sans-serif}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
 .note a{color:var(--river);font-weight:600}
+.pna{margin:12px 0 0;background:#f3f6f8;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.pna b{display:block;font-size:14px;font-weight:800;margin-bottom:3px;color:var(--deep)}
+.pna a{color:var(--river);font-weight:600}
 .histbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;font-size:14px;min-height:44px}
 .histbtn b{background:#ffffff22;border-radius:6px;padding:3px 9px;font-size:13px;white-space:nowrap}
 .histbtn b{flex:none}
@@ -420,13 +423,15 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('trend').textContent=(c>0?'Sube ':c<0?'Baja ':'Estable ')+(c?Math.abs(c)+' cm en '+hh+' h':'');
  $('when').textContent='Medición oficial del '+dt(D.at)+' · nivel de '+(st==='Normal'?'normalidad':st.toLowerCase());
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
- $('stale').innerHTML=(J.pilcomayo_estado==='S/E'?'Último registro de Prefectura: hace '+Math.round(age)+' h. ':age>12?'Dato con '+Math.round(age)+' h de demora. ':'')+'<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Ver Prefectura</a>';
+ const PNA='<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/" target="_blank" rel="noopener">Ver la página de Prefectura</a>';
+ if(J.pilcomayo_estado==='S/E'){$('stale').className='pna';$('stale').innerHTML='<b>Prefectura Naval no está publicando mediciones</b>Desde el sábado 12 de diciembre, Prefectura no informa la altura del río en Puerto Pilcomayo, porque el agua superó la escala de medición. Su último valor fue de '+fmt(D.h)+' m. Cuando vuelva a medir, este sitio lo va a mostrar automáticamente. '+PNA+'.'}
+ else $('stale').innerHTML=(age>12?'La última medición de Prefectura tiene '+Math.round(age)+' horas. ':'')+PNA+'.';
   const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
  if(A&&J.pilcomayo_estado==='S/E'){const av=$('aviso');av.hidden=false;
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pts=(A.puntos||[A.texto]).map(t=>'<li>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</li>').join('');
   av.innerHTML='<b class="t">'+esc(A.titulo)+'</b><ul>'+pts+'</ul><span class="fu">Fuente: <a target="_blank" rel="noopener" href="'+esc(A.url)+'">'+esc(A.fuente)+'</a></span>';
-  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Oficial · '+fmt(A.estimado),A.estimado]);pres[0][0]='Prefectura · '+fmt(D.h);$('hS').textContent='Oficial · Municipio';$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">Informado por el Municipio de Clorinda · '+A.fuente.replace(/^.*?, /,'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=false;of.textContent='La escala de Prefectura no registra valores desde el 12/12. Último valor medido: '+fmt(D.h)+' m.';}}
+  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Oficial · '+fmt(A.estimado),A.estimado]);pres[0][0]='Prefectura · '+fmt(D.h);$('hS').textContent='Oficial · Municipio';$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">Informado por el Municipio de Clorinda · '+A.fuente.replace(/^.*?, /,'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=true;}}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
  spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura oficial informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
