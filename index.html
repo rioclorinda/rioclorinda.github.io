@@ -124,7 +124,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
    <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1100" step="1" aria-label="Altura simulada en metros"></div>
    <div class="pre" id="pre"></div>
    <button id="play">▶ Ver subir el río de 5 a 11 m</button>
-   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span></div>
+   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span><span><i style="background:#2f8f5b"></i>Sin exposición al río</span></div>
    <label class="sw"><input type="checkbox" id="deft" checked><span></span>Considerar las defensas de la ciudad</label>
    <p class="swn" id="defn">Dentro del anillo de defensas (línea azul punteada) el río no entra mientras las defensas resistan. Desactivá esta opción para ver qué pasaría si fallaran.</p>
    <label class="sw"><input type="checkbox" id="pyt"><span></span>Mostrar Paraguay (aproximado)</label>
@@ -304,7 +304,7 @@ const fmt=n=>n.toFixed(2).replace('.',',');
 const MES='ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
 const dt=t=>+t.slice(8,10)+' '+MES[+t.slice(5,7)-1]+' · '+t.slice(11,16)+' h';
 const T=t=>Date.parse(t+':00Z');
-const CAT=[['Alta','#d92f3a'],['Media','#f07a1a'],['Baja','#e2ad00'],['Sin franja','#9fb1b8'],['Protegido','#2f6aa3']];
+const CAT=[['Alta','#d92f3a'],['Media','#f07a1a'],['Baja','#e2ad00'],['Sin exposición','#2f8f5b'],['Protegido','#2f6aa3']];
 const RING=[[-25.2775,-57.7277],[-25.27743,-57.72251],[-25.2777,-57.72195],[-25.27779,-57.72082],[-25.27753,-57.71998],[-25.27733,-57.7193],[-25.27686,-57.71853],[-25.2761,-57.71766],[-25.27532,-57.71692],[-25.2744,-57.71634],[-25.27367,-57.71583],[-25.27353,-57.71537],[-25.27377,-57.71465],[-25.2742,-57.7138],[-25.27435,-57.71302],[-25.274,-57.71266],[-25.27331,-57.71243],[-25.27289,-57.71184],[-25.27321,-57.71147],[-25.27449,-57.71146],[-25.27617,-57.71172],[-25.27758,-57.71173],[-25.2788,-57.71152],[-25.27977,-57.71096],[-25.28049,-57.71058],[-25.28142,-57.71037],[-25.28201,-57.71051],[-25.28221,-57.71121],[-25.28229,-57.71193],[-25.28256,-57.71294],[-25.28294,-57.71354],[-25.28342,-57.71368],[-25.28455,-57.713],[-25.28532,-57.71234],[-25.28565,-57.7115],[-25.28602,-57.71049],[-25.28602,-57.7094],[-25.28571,-57.70805],[-25.28514,-57.70704],[-25.28435,-57.70613],[-25.28302,-57.70503],[-25.2824,-57.7043],[-25.28227,-57.70338],[-25.28289,-57.70298],[-25.28398,-57.70277],[-25.28513,-57.7028],[-25.28577,-57.70326],[-25.28632,-57.70418],[-25.28717,-57.70476],[-25.28808,-57.70497],[-25.28917,-57.70507],[-25.29033,-57.70537],[-25.29095,-57.70552],[-25.29146,-57.70543],[-25.29166,-57.70475],[-25.29148,-57.70421],[-25.29095,-57.70364],[-25.29027,-57.70325],[-25.2894,-57.70335],[-25.28748,-57.70321],[-25.28653,-57.70285],[-25.28527,-57.70172],[-25.28399,-57.69933],[-25.28349,-57.69786],[-25.28368,-57.69684],[-25.2848,-57.69585],[-25.28567,-57.6947],[-25.28627,-57.69437],[-25.28753,-57.69455],[-25.28868,-57.69499],[-25.28972,-57.69573],[-25.29167,-57.69711],[-25.29352,-57.69795],[-25.29435,-57.69863],[-25.29487,-57.69944],[-25.29535,-57.70077],[-25.29552,-57.7023],[-25.29538,-57.70397],[-25.29542,-57.7048],[-25.29576,-57.70532],[-25.29632,-57.70577],[-25.29697,-57.7059],[-25.29792,-57.70595],[-25.2987,-57.70628],[-25.29985,-57.70707],[-25.30048,-57.70711],[-25.30078,-57.70655],[-25.30086,-57.70567],[-25.30099,-57.70449],[-25.30147,-57.70375],[-25.3025,-57.70301],[-25.30314,-57.70254],[-25.30388,-57.70159],[-25.30411,-57.70084],[-25.30425,-57.69957],[-25.30478,-57.69929],[-25.30593,-57.69927],[-25.30694,-57.69864],[-25.30796,-57.69802],[-25.30907,-57.69792],[-25.30988,-57.69825],[-25.31076,-57.6989],[-25.31184,-57.69914],[-25.31293,-57.69932],[-25.31329,-57.69997],[-25.31316,-57.70105],[-25.3133,-57.70169],[-25.31375,-57.70184],[-25.31444,-57.70053],[-25.31522,-57.69948],[-25.31634,-57.69881],[-25.31757,-57.69892],[-25.31839,-57.69946],[-25.31989,-57.70172],[-25.32131,-57.70298],[-25.32218,-57.70295],[-25.32267,-57.70206],[-25.3231,-57.7041],[-25.321,-57.7139],[-25.319,-57.7226],[-25.3176,-57.7285],[-25.3108,-57.7303],[-25.3045,-57.7288],[-25.2993,-57.7275],[-25.295,-57.7263],[-25.2902,-57.7265]];
 const inRing=(la,lo)=>{let c=false;for(let i=0,j=RING.length-1;i<RING.length;j=i++){const [a1,o1]=RING[i],[a2,o2]=RING[j];if((a1>la)!==(a2>la)&&lo<(o2-o1)*(la-a1)/(a2-a1)+o1)c=!c}return c};
 let useDef=true,IN=null;
@@ -371,9 +371,9 @@ const expo2=L.imageOverlay(cv2.toDataURL(),[[S2,W2],[S0,E0]],{pane:'exp',opacity
 let G2=null,PY2=null;
 const polys=[],dots=[];
 Z.forEach((z,i)=>{
- if(z.p)polys[i]=L.polygon(z.p,{weight:2,fillOpacity:.12}).on('click',()=>pick(i,false)).addTo(map);
+ if(z.p)polys[i]=L.polygon(z.p,{weight:2.5,fillOpacity:.38}).on('click',()=>pick(i,false)).addTo(map);
  const dir=({'25 de Mayo I':['left',[-9,0]],'Soldado José Coronel':['bottom',[0,9]],'Toba':['right',[9,0]],'29 de Septiembre':['left',[-9,0]],'Ribera del Pilcomayo':['right',[9,0]]})[z.n]||['top',[0,-8]];
- dots[i]=L.circleMarker([z.la,z.lo],{radius:7,weight:2,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
+ dots[i]=L.circleMarker([z.la,z.lo],{radius:9,weight:2.5,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
 L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
 const CALC=[[N0,W0],[N0,E0],[S2,E0],[S2,W2],[S0,W2],[S0,W0]];
@@ -420,7 +420,7 @@ function paint(){
  if(G2)paintGrid('b',G2,PY2,null,GW2,img2,cx2,cv2,expo2);
 }
 function ground(la,lo){const x=Math.floor((lo-W0)/(E0-W0)*GW),y=Math.floor((N0-la)/(N0-S0)*GH);if(G&&x>=0&&y>=0&&x<GW&&y<GH)return G[y*GW+x];const x2=Math.floor((lo-W2)/(E0-W2)*GW2),y2=Math.floor((S0-la)/(S0-S2)*GH2);if(G2&&x2>=0&&y2>=0&&x2<GW2&&y2<GH2)return G2[y2*GW2+x2];return null}
-const tag=c=>'<span class="ptag" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+(c===4?'Protegido por defensas':c===3?'Fuera de las franjas':'Exposición '+CAT[c][0].toLowerCase())+'</span>';
+const tag=c=>'<span class="ptag" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+(c===4?'Protegido por defensas':c===3?'Sin exposición al río':'Exposición '+CAT[c][0].toLowerCase())+'</span>';
 map.on('click',e=>{
  const v=ground(e.latlng.lat,e.latlng.lng);let html;
  if(v===null)html='Fuera del área analizada.';
