@@ -309,12 +309,14 @@ const RING=[[-25.2775,-57.7277],[-25.27743,-57.72251],[-25.2777,-57.72195],[-25.
 const inRing=(la,lo)=>{let c=false;for(let i=0,j=RING.length-1;i<RING.length;j=i++){const [a1,o1]=RING[i],[a2,o2]=RING[j];if((a1>la)!==(a2>la)&&lo<(o2-o1)*(la-a1)/(a2-a1)+o1)c=!c}return c};
 let useDef=true,IN=null;
 const band=(b,h)=>{const d=b-h*10;return d<=10?0:d<=25?1:d<=40?2:3};
+Z.push({n:'Riacho Negro',la:-25.42322,lo:-57.79145,b:126});
 const SEC=[
  ['Norte · zona del riacho Porteño','Barrios bajos junto al riacho Porteño, fuera del anillo urbano. Hoy es una de las zonas con más riesgo según el Municipio. El mapa puede mostrar menos riesgo del real acá, porque no incluye el riacho Porteño ni la lluvia: guiate por lo informado.'],
  ['Oeste de la Ruta 11','Tierras más altas y urbanización más nueva.'],
  ['Casco urbano','Centro y barrios dentro del anillo de defensas. El río no entra mientras las defensas resistan; el riesgo es la lluvia acumulada si el bombeo no alcanza.'],
- ['Sur · Ruta A011 y Puerto Pilcomayo','Fuera del anillo de defensas, sobre la ribera del río Paraguay. Es la zona más baja y la primera afectada.']];
-const SECN={'Porteño Norte':0,'El Porteñito':0,'Guadalupe':0,'Porteño Sur':0,'San Miguel':1,'Don Antonio Montoya':1,'Villa 49':1,'300 Viviendas':1,'1º de Mayo':1,'Soldado José Coronel':3,'Garcete Cué':3,'ACA':3,'Acceso a Puerto Pilcomayo':3,'Puerto Pilcomayo':3};
+ ['Sur · Ruta A011 y Puerto Pilcomayo','Fuera del anillo de defensas, sobre la ribera del río Paraguay. Es la zona más baja y la primera afectada.'],
+ ['Zona rural · Riacho Negro','Localidad sobre la Ruta 11, al sur de Clorinda. El mapa calcula solo el río Paraguay: el riacho Negro y la lluvia pueden anegar sectores que el mapa no muestra.']];
+const SECN={'Porteño Norte':0,'El Porteñito':0,'Guadalupe':0,'Porteño Sur':0,'San Miguel':1,'Don Antonio Montoya':1,'Villa 49':1,'300 Viviendas':1,'1º de Mayo':1,'Soldado José Coronel':3,'Garcete Cué':3,'ACA':3,'Acceso a Puerto Pilcomayo':3,'Puerto Pilcomayo':3,'Riacho Negro':4};
 const REP={
  'Porteño Norte':'Entre los barrios más expuestos (La Nación, 14/12).',
  'Porteño Sur':'El agua avanzó hasta cerca de una de las avenidas principales (El Litoral, 14/12).',
@@ -325,6 +327,7 @@ const REP={
  'Puerto Pilcomayo':'Uno de los primeros sectores afectados por la crecida (Gobierno de Formosa, dic.).'};
 Z.forEach(z=>{z.s=SECN[z.n]??2});
 const W0=-57.765,E0=-57.632,N0=-25.243,S0=-25.385,GW=560,GH=658;
+const W2=-57.841475,S2=-25.458373860182373,GW2=882,GH2=340;
 let H=6.86,D=null,G=null;
 
 // mapa
@@ -363,6 +366,9 @@ L.polyline(GEO.rn11,{color:'#6b3e10',weight:4,opacity:.75}).bindTooltip('Ruta Na
 L.polyline(GEO.a011,{color:'#6b3e10',weight:3,opacity:.6,dashArray:'6 5'}).bindTooltip('Acceso a Puerto Pilcomayo (A011)',{sticky:true}).addTo(map);
 const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const cx=cv.getContext('2d'),img=cx.createImageData(GW,GH);
 const expo=L.imageOverlay(cv.toDataURL(),[[S0,W0],[N0,E0]],{pane:'exp',opacity:.72,interactive:false}).addTo(map);
+const cv2=document.createElement('canvas');cv2.width=GW2;cv2.height=GH2;const cx2=cv2.getContext('2d'),img2=cx2.createImageData(GW2,GH2);
+const expo2=L.imageOverlay(cv2.toDataURL(),[[S2,W2],[S0,E0]],{pane:'exp',opacity:.72,interactive:false}).addTo(map);
+let G2=null,PY2=null;
 const polys=[],dots=[];
 Z.forEach((z,i)=>{
  if(z.p)polys[i]=L.polygon(z.p,{weight:2,fillOpacity:.12}).on('click',()=>pick(i,false)).addTo(map);
@@ -370,48 +376,54 @@ Z.forEach((z,i)=>{
  dots[i]=L.circleMarker([z.la,z.lo],{radius:7,weight:2,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
 L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
-L.polygon([[[-60,-75],[-60,-40],[10,-40],[10,-75]],[[N0,W0],[N0,E0],[S0,E0],[S0,W0]]],{stroke:false,fillColor:'#5b6670',fillOpacity:.28,interactive:false}).addTo(map);
-L.rectangle([[S0,W0],[N0,E0]],{color:'#5b6670',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).addTo(map);
-L.marker([S0,(W0+E0)/2],{interactive:false,icon:L.divIcon({className:'outlab',html:'<span>Fuera de esta zona el mapa no calcula la exposición<br>(por ejemplo, Riacho Negro). Sin color no significa sin riesgo.</span>',iconSize:[250,40],iconAnchor:[125,-6]})}).addTo(map);
+const CALC=[[N0,W0],[N0,E0],[S2,E0],[S2,W2],[S0,W2],[S0,W0]];
+L.polygon([[[-60,-75],[-60,-40],[10,-40],[10,-75]],CALC],{stroke:false,fillColor:'#5b6670',fillOpacity:.28,interactive:false}).addTo(map);
+L.polygon(CALC,{color:'#5b6670',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).addTo(map);
+L.marker([S2,(W2+E0)/2],{interactive:false,icon:L.divIcon({className:'outlab',html:'<span>Fuera de esta zona el mapa no calcula la exposición. Sin color no significa sin riesgo.</span>',iconSize:[250,40],iconAnchor:[125,-6]})}).addTo(map);
 const ringLine=L.polygon(RING,{color:'#2f6aa3',weight:2.5,dashArray:'7 5',fill:false,interactive:true}).bindTooltip('Anillo de defensas (trazado aproximado)',{sticky:true}).addTo(map);
 const zoomCls=()=>map.getContainer().classList.toggle('far',map.getZoom()<14);map.on('zoomend',zoomCls);zoomCls();
 
 const zin=Z.map(z=>inRing(z.la,z.lo));
 const zb=i=>{const r=band(Z[i].b,H);return useDef&&zin[i]&&r<3?4:r};
 const PROT='Está dentro del anillo de defensas de la ciudad (trazado aproximado). El río no entra mientras las defensas resistan; el riesgo es el agua de lluvia que se acumula si el bombeo no alcanza.';
-let RCH=null,QU=null;
-function reach(w,pyOn){
- const n=G.length;if(!RCH){RCH=new Uint8Array(n);QU=new Int32Array(n)}else RCH.fill(0);
- const val=i=>{let v=G[i];if(v===253)v=pyOn&&GPY?GPY[i]:254;return v};
+const RS={};
+function reach(key,Gx,PYx,INx,gw,w,pyOn){
+ const n=Gx.length;let R=RS[key];if(!R){R=RS[key]={r:new Uint8Array(n),q:new Int32Array(n)}}else R.r.fill(0);
+ const RCH=R.r,QU=R.q;
  let qh=0,qt=0;
- for(let i=0;i<n;i++)if(G[i]===255){RCH[i]=1;QU[qt++]=i}
- while(qh<qt){const i=QU[qh++],x=i%GW;
-  for(const j of [x>0?i-1:-1,x<GW-1?i+1:-1,i-GW,i+GW]){
-   if(j<0||j>=n||RCH[j])continue;const v=val(j);
+ for(let i=0;i<n;i++)if(Gx[i]===255){RCH[i]=1;QU[qt++]=i}
+ while(qh<qt){const i=QU[qh++],x=i%gw;
+  for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,i-gw,i+gw]){
+   if(j<0||j>=n||RCH[j])continue;let v=Gx[j];if(v===253)v=pyOn&&PYx?PYx[j]:254;
    if(v>=254||v-w>40)continue;
-   if(useDef&&IN&&IN[j]){RCH[j]=2;continue}
+   if(useDef&&INx&&INx[j]){RCH[j]=2;continue}
    RCH[j]=1;QU[qt++]=j}}
+ return RCH;
 }
-function paint(){
- if(!G)return;const a=img.data,w=H*10;reach(w,showPY);
- for(let i=0;i<G.length;i++){let v=G[i];const j=i*4;let k=1;
-  if(v===253&&showPY&&GPY){v=GPY[i];k=.8}
+function paintGrid(key,Gx,PYx,INx,gw,imgx,cxx,cvx,ov){
+ const a=imgx.data,w=H*10,RCH=reach(key,Gx,PYx,INx,gw,w,showPY);
+ for(let i=0;i<Gx.length;i++){let v=Gx[i];const j=i*4;let k=1;
+  if(v===253&&showPY&&PYx){v=PYx[i];k=.8}
   if(v>=253){a[j+3]=0;continue}
   const d=v-w;if(d>40){a[j+3]=0;continue}
   let c,al;
-  if(useDef&&IN&&IN[i]&&k===1){if(d<=25){a[j]=47;a[j+1]=106;a[j+2]=163;a[j+3]=d<=10?70:40}else a[j+3]=0;continue}
+  if(useDef&&INx&&INx[i]&&k===1){if(d<=25){a[j]=47;a[j+1]=106;a[j+2]=163;a[j+3]=d<=10?70:40}else a[j+3]=0;continue}
   if(!RCH[i]){a[j+3]=0;continue}
   if(d<=10){const t=Math.min(1,Math.max(0,(10-d)/30));c=[217-t*75,47-t*30,58-t*36];al=150+t*80}
   else if(d<=25){c=[240,122,26];al=135}else{c=[226,173,0];al=95}
   a[j]=c[0];a[j+1]=c[1];a[j+2]=c[2];a[j+3]=al*k}
- cx.putImageData(img,0,0);expo.setUrl(cv.toDataURL());
+ cxx.putImageData(imgx,0,0);ov.setUrl(cvx.toDataURL());
 }
-function ground(la,lo){const x=Math.floor((lo-W0)/(E0-W0)*GW),y=Math.floor((N0-la)/(N0-S0)*GH);if(!G||x<0||y<0||x>=GW||y>=GH)return null;return G[y*GW+x]}
+function paint(){
+ if(G)paintGrid('a',G,GPY,IN,GW,img,cx,cv,expo);
+ if(G2)paintGrid('b',G2,PY2,null,GW2,img2,cx2,cv2,expo2);
+}
+function ground(la,lo){const x=Math.floor((lo-W0)/(E0-W0)*GW),y=Math.floor((N0-la)/(N0-S0)*GH);if(G&&x>=0&&y>=0&&x<GW&&y<GH)return G[y*GW+x];const x2=Math.floor((lo-W2)/(E0-W2)*GW2),y2=Math.floor((S0-la)/(S0-S2)*GH2);if(G2&&x2>=0&&y2>=0&&x2<GW2&&y2<GH2)return G2[y2*GW2+x2];return null}
 const tag=c=>'<span class="ptag" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+(c===4?'Protegido por defensas':c===3?'Fuera de las franjas':'Exposición '+CAT[c][0].toLowerCase())+'</span>';
 map.on('click',e=>{
  const v=ground(e.latlng.lat,e.latlng.lng);let html;
  if(v===null)html='Fuera del área analizada.';
- else if(v===253&&showPY&&GPY){const x=Math.floor((e.latlng.lng-W0)/(E0-W0)*GW),y=Math.floor((N0-e.latlng.lat)/(N0-S0)*GH),q=GPY[y*GW+x];if(q>=253)html='<b>Río o agua permanente</b>';else{const c=band(q,H),d=(q-H*10)/10;html='<b>Punto en Paraguay</b> <small>(aproximado)</small><br>'+tag(c)+'<br>'+(d<=0?'Terreno unos '+fmt(-d)+' m por debajo':'Terreno unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m en Puerto Pilcomayo.'}}
+ else if(v===253&&showPY&&GPY&&e.latlng.lat>=S0){const x=Math.floor((e.latlng.lng-W0)/(E0-W0)*GW),y=Math.floor((N0-e.latlng.lat)/(N0-S0)*GH),q=GPY[y*GW+x];if(q>=253)html='<b>Río o agua permanente</b>';else{const c=band(q,H),d=(q-H*10)/10;html='<b>Punto en Paraguay</b> <small>(aproximado)</small><br>'+tag(c)+'<br>'+(d<=0?'Terreno unos '+fmt(-d)+' m por debajo':'Terreno unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m en Puerto Pilcomayo.'}}
  else if(v===253)html='<b>Paraguay</b><br>Activá «Mostrar Paraguay (aproximado)» en el panel para ver esta zona.';
  else if(v===255)html='<b>Río o agua permanente</b>';
  else if(useDef&&inRing(e.latlng.lat,e.latlng.lng)){html='<b>Punto del mapa</b><br>'+tag(4)+'<br>'+PROT}
@@ -496,6 +508,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);
  IN=new Uint8Array(GW*GH);for(let y=0;y<GH;y++){const la=N0+(S0-N0)*(y+.5)/GH;for(let x=0;x<GW;x++)IN[y*GW+x]=inRing(la,W0+(E0-W0)*(x+.5)/GW)?1:0}
  paint()});
+fetch('dem_sur.json').then(r=>r.json()).then(s=>{const dec=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};G2=dec(s.g);PY2=dec(s.py);paint()});
 render();
 function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=Math.max(0,Math.round((Date.now()-t)/6e4));
  const txt=m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h'+(m%60&&m<600?' '+(m%60)+' min':''):'hace '+Math.floor(m/1440)+' d';
