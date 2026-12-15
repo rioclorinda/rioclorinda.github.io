@@ -310,12 +310,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 const GP=L.control({position:'topleft'});GP.onAdd=()=>{const b=L.DomUtil.create('button','gps');b.id='gps';b.setAttribute('aria-pressed','false');b.innerHTML='<i></i>Mi ubicación';L.DomEvent.disableClickPropagation(b);b.onclick=toggleGps;return b};GP.addTo(map);
 let watch=null,meDot=null,meAcc=null,meFirst=true,meLast=null;
 function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';d.setAttribute('role','status');map.getContainer().appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000)}
-function meInfo(){if(!meLast)return;const {la,lo,acc}=meLast,v=ground(la,lo);let html='<b>Mi ubicación</b><br><small>Precisión aproximada ±'+Math.round(acc)+' m</small><br>';
+function meInfo(){if(!meLast||!meDot)return;const {la,lo,acc}=meLast,v=ground(la,lo);let html='<b>Mi ubicación</b><br><small>Precisión aproximada ±'+Math.round(acc)+' m</small><br>';
  if(v===null)html+='Estás fuera del área del mapa de Clorinda.';else if(v===253)html+='Estás del lado paraguayo: el cálculo vale solo para el lado argentino.';else if(v===255)html+='El punto cae sobre el río o agua permanente.';
  else{const c=band(v,H),d=(v-H*10)/10;html+=tag(c)+'<br>'+(d<=0?'Tu terreno está unos '+fmt(-d)+' m por debajo':'Tu terreno está unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m.'}
  html+='<br><small>Estimación. Seguí los avisos de Defensa Civil.</small>';meDot.bindPopup(html,{autoPan:false});if(meDot.isPopupOpen())meDot.setPopupContent(html)}
 function toggleGps(){const b=document.getElementById('gps');
- if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;b.setAttribute('aria-pressed','false');if(meDot){map.removeLayer(meDot);map.removeLayer(meAcc);meDot=meAcc=null}return}
+ if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;b.setAttribute('aria-pressed','false');if(meDot){map.removeLayer(meDot);map.removeLayer(meAcc);meDot=meAcc=null}meLast=null;return}
  if(!navigator.geolocation||!window.isSecureContext){toast('Este navegador no permite usar la ubicación.');return}
  b.setAttribute('aria-pressed','true');meFirst=true;toast('Buscando tu ubicación…');
  watch=navigator.geolocation.watchPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,acc=p.coords.accuracy||50;meLast={la,lo,acc};
@@ -410,7 +410,7 @@ function spark(S){
  g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(D.alert)+'" y2="'+y(D.alert)+'" stroke="#f07a1a" stroke-dasharray="3 3"/><line x1="'+L+'" x2="'+W+'" y1="'+y(D.evac)+'" y2="'+y(D.evac)+'" stroke="#d92f3a" stroke-dasharray="4 3"/>';
  const p=s.map(([t,h],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(h).toFixed(1)).join('');
  g+='<path d="'+p+' L'+x(D.at)+' '+y(0)+' L'+L+' '+y(0)+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(D.at)+'" cy="'+y(D.h)+'" r="4" fill="#0b3a52"/>';
- if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">~'+fmt(est)+' Municipio</text>';
+ if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">'+fmt(est)+' m · Municipio</text>';
  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=g;
 }
 
@@ -460,7 +460,7 @@ PUMPS.filter(p=>p.u).forEach(p=>{
 $('plist').innerHTML=PUMPS.map(p=>'<li><span>'+p.n+'</span><em>'+(p.u?'en el mapa (aprox.)':'sin ubicación publicada')+'</em></li>').join('');
 const PB=L.control({position:'topright'});PB.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='pumpb';b.type='button';b.setAttribute('aria-pressed','false');b.textContent='Bombas';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on){pumpLayer.addTo(map);$('defensas').open=true}else map.removeLayer(pumpLayer)};return b};PB.addTo(map);
 $('news').innerHTML=NEWS.map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' <a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a></li>').join('');
-function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?'Escala superada · informado '+fmt(J0.aviso.estimado)+' m':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
+function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?fmt(J0.aviso.estimado)+' m (dato oficial del Municipio de Clorinda, '+J0.aviso.fuente.replace(/^.*?, /,'').slice(0,5)+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
 $('share').addEventListener('click',async()=>{const url='https://rioclorinda.github.io',t=shareTxt();
  if(navigator.share){try{await navigator.share({title:'Río Paraguay en Clorinda',text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  const w=window.open('https://wa.me/?text='+encodeURIComponent(t+' '+url),'_blank');if(w)try{w.opener=null}catch(e){}
