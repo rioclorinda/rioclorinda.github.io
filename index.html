@@ -379,7 +379,6 @@ Z.forEach((z,i)=>{
  const dir=({'25 de Mayo I':['left',[-12,0]],'Soldado José Coronel':['bottom',[0,12]],'Toba':['right',[12,0]],'29 de Septiembre':['left',[-12,0]],'Ribera del Pilcomayo':['right',[12,0]]})[z.n]||['top',[0,-11]];
  dots[i]=L.circleMarker([z.la,z.lo],{radius:9,weight:2.5,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
-L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
 const CALC=[[N0,W0],[N0,E0],[S2,E0],[S2,W2],[S0,W2],[S0,W0]];
 L.polygon([[[-60,-75],[-60,-40],[10,-40],[10,-75]],CALC],{stroke:false,fillColor:'#5b6670',fillOpacity:.28,interactive:false}).addTo(map);
 L.polygon(CALC,{color:'#5b6670',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).addTo(map);
