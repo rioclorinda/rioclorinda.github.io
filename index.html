@@ -115,7 +115,9 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
    <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1100" step="1" aria-label="Altura simulada en metros"></div>
    <div class="pre" id="pre"></div>
    <button id="play">▶ Ver subir el río de 5 a 11 m</button>
-   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span></div>
+   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span></div>
+   <label class="sw"><input type="checkbox" id="deft" checked><span></span>Considerar las defensas de la ciudad</label>
+   <p class="swn" id="defn">Dentro del anillo de defensas (línea azul punteada) el río no entra mientras las defensas resistan. Desactivá esta opción para ver qué pasaría si fallaran.</p>
    <label class="sw"><input type="checkbox" id="pyt"><span></span>Mostrar Paraguay (aproximado)</label>
    <p class="swn" id="pyn" hidden>Lado paraguayo con la misma referencia de Puerto Pilcomayo: es menos preciso. Paraguay usa sus propias escalas (Asunción y otras).</p>
   </div>
@@ -230,7 +232,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .foot a{color:var(--river)}
 </style>
   <div class="foot">
-   <p><strong>Es una estimación orientativa.</strong> Tu ubicación se usa solo en tu teléfono y no se guarda ni se envía. Compara el relieve del terreno con la altura del río (escala de Puerto Pilcomayo más un ajuste de 51 m). No incluye defensas, bombeo, lluvias ni desagües, y puede errar en más de 1 m. <strong>Seguí siempre los avisos de Defensa Civil.</strong></p>
+   <p><strong>Es una estimación orientativa.</strong> Tu ubicación se usa solo en tu teléfono y no se guarda ni se envía. Compara el relieve del terreno con la altura del río (escala de Puerto Pilcomayo más un ajuste de 51 m). Las defensas se consideran con un trazado aproximado del anillo urbano; no se modelan el bombeo, las lluvias ni los desagües. Puede errar en más de 1 m. <strong>Seguí siempre los avisos de Defensa Civil.</strong></p>
    <p>Alta: terreno hasta 1 m sobre el agua estimada · Media: 1 a 2,5 m · Baja: 2,5 a 4 m. El color de cada barrio resume sus partes bajas en 500 m a la redonda.</p>
    <p>Fuentes: <a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Prefectura Naval Argentina</a> e <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (altura, se actualiza cada 3 h) · <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (relieve) · <a href="https://www.argentina.gob.ar/obras-publicas/sisu/renabap/mapa">ReNaBaP 2023</a> (barrios) · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Esri (satélite) · Plan Estratégico de Desarrollo Local, Municipio de Clorinda, 2007 (sectores).</p>
   </div>
@@ -290,11 +292,14 @@ const fmt=n=>n.toFixed(2).replace('.',',');
 const MES='ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
 const dt=t=>+t.slice(8,10)+' '+MES[+t.slice(5,7)-1]+' · '+t.slice(11,16)+' h';
 const T=t=>Date.parse(t+':00Z');
-const CAT=[['Alta','#d92f3a'],['Media','#f07a1a'],['Baja','#e2ad00'],['Sin franja','#9fb1b8']];
+const CAT=[['Alta','#d92f3a'],['Media','#f07a1a'],['Baja','#e2ad00'],['Sin franja','#9fb1b8'],['Protegido','#2f6aa3']];
+const RING=[[-25.2775,-57.7277],[-25.27743,-57.72251],[-25.2777,-57.72195],[-25.27779,-57.72082],[-25.27753,-57.71998],[-25.27733,-57.7193],[-25.27686,-57.71853],[-25.2761,-57.71766],[-25.27532,-57.71692],[-25.2744,-57.71634],[-25.27367,-57.71583],[-25.27353,-57.71537],[-25.27377,-57.71465],[-25.2742,-57.7138],[-25.27435,-57.71302],[-25.274,-57.71266],[-25.27331,-57.71243],[-25.27289,-57.71184],[-25.27321,-57.71147],[-25.27449,-57.71146],[-25.27617,-57.71172],[-25.27758,-57.71173],[-25.2788,-57.71152],[-25.27977,-57.71096],[-25.28049,-57.71058],[-25.28142,-57.71037],[-25.28201,-57.71051],[-25.28221,-57.71121],[-25.28229,-57.71193],[-25.28256,-57.71294],[-25.28294,-57.71354],[-25.28342,-57.71368],[-25.28455,-57.713],[-25.28532,-57.71234],[-25.28565,-57.7115],[-25.28602,-57.71049],[-25.28602,-57.7094],[-25.28571,-57.70805],[-25.28514,-57.70704],[-25.28435,-57.70613],[-25.28302,-57.70503],[-25.2824,-57.7043],[-25.28227,-57.70338],[-25.28289,-57.70298],[-25.28398,-57.70277],[-25.28513,-57.7028],[-25.28577,-57.70326],[-25.28632,-57.70418],[-25.28717,-57.70476],[-25.28808,-57.70497],[-25.28917,-57.70507],[-25.29033,-57.70537],[-25.29095,-57.70552],[-25.29146,-57.70543],[-25.29166,-57.70475],[-25.29148,-57.70421],[-25.29095,-57.70364],[-25.29027,-57.70325],[-25.2894,-57.70335],[-25.28748,-57.70321],[-25.28653,-57.70285],[-25.28527,-57.70172],[-25.28399,-57.69933],[-25.28349,-57.69786],[-25.28368,-57.69684],[-25.2848,-57.69585],[-25.28567,-57.6947],[-25.28627,-57.69437],[-25.28753,-57.69455],[-25.28868,-57.69499],[-25.28972,-57.69573],[-25.29167,-57.69711],[-25.29352,-57.69795],[-25.29435,-57.69863],[-25.29487,-57.69944],[-25.29535,-57.70077],[-25.29552,-57.7023],[-25.29538,-57.70397],[-25.29542,-57.7048],[-25.29576,-57.70532],[-25.29632,-57.70577],[-25.29697,-57.7059],[-25.29792,-57.70595],[-25.2987,-57.70628],[-25.29985,-57.70707],[-25.30048,-57.70711],[-25.30078,-57.70655],[-25.30086,-57.70567],[-25.30099,-57.70449],[-25.30147,-57.70375],[-25.3025,-57.70301],[-25.30314,-57.70254],[-25.30388,-57.70159],[-25.30411,-57.70084],[-25.30425,-57.69957],[-25.30478,-57.69929],[-25.30593,-57.69927],[-25.30694,-57.69864],[-25.30796,-57.69802],[-25.30907,-57.69792],[-25.30988,-57.69825],[-25.31076,-57.6989],[-25.31184,-57.69914],[-25.31293,-57.69932],[-25.31329,-57.69997],[-25.31316,-57.70105],[-25.3133,-57.70169],[-25.31375,-57.70184],[-25.31444,-57.70053],[-25.31522,-57.69948],[-25.31634,-57.69881],[-25.31757,-57.69892],[-25.31839,-57.69946],[-25.31989,-57.70172],[-25.32131,-57.70298],[-25.32218,-57.70295],[-25.32267,-57.70206],[-25.3231,-57.7041],[-25.321,-57.7139],[-25.319,-57.7226],[-25.3176,-57.7285],[-25.3108,-57.7303],[-25.3045,-57.7288],[-25.2993,-57.7275],[-25.295,-57.7263],[-25.2902,-57.7265]];
+const inRing=(la,lo)=>{let c=false;for(let i=0,j=RING.length-1;i<RING.length;j=i++){const [a1,o1]=RING[i],[a2,o2]=RING[j];if((a1>la)!==(a2>la)&&lo<(o2-o1)*(la-a1)/(a2-a1)+o1)c=!c}return c};
+let useDef=true,IN=null;
 const band=(b,h)=>{const d=b-h*10;return d<=10?0:d<=25?1:d<=40?2:3};
 const SEC=[
  ['Oeste de la Ruta 11','Tierras más altas y urbanización más nueva.'],
- ['Casco y este de la Ruta 11','Ciudad histórica dentro del anillo de defensas: riesgo hídrico medio a alto según el plan municipal.'],
+ ['Casco y este de la Ruta 11','Ciudad histórica y barrios del sudeste. La mayor parte está dentro del anillo de defensas.'],
  ['Puerto Pilcomayo y acceso','Ribera del río Paraguay, la zona más baja.']];
 const W0=-57.765,E0=-57.632,N0=-25.243,S0=-25.385,GW=560,GH=658;
 let H=6.86,D=null,G=null;
@@ -313,6 +318,7 @@ let watch=null,meDot=null,meAcc=null,meFirst=true,meLast=null;
 function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';d.setAttribute('role','status');map.getContainer().appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000)}
 function meInfo(){if(!meLast||!meDot)return;const {la,lo,acc}=meLast,v=ground(la,lo);let html='<b>Mi ubicación</b><br><small>Precisión aproximada ±'+Math.round(acc)+' m</small><br>';
  if(v===null)html+='Estás fuera del área del mapa de Clorinda.';else if(v===253)html+='Estás del lado paraguayo: el cálculo vale solo para el lado argentino.';else if(v===255)html+='El punto cae sobre el río o agua permanente.';
+ else if(useDef&&inRing(la,lo))html+=tag(4)+'<br>'+PROT;
  else{const c=band(v,H),d=(v-H*10)/10;html+=tag(c)+'<br>'+(d<=0?'Tu terreno está unos '+fmt(-d)+' m por debajo':'Tu terreno está unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m.'}
  html+='<br><small>Estimación. Seguí los avisos de Defensa Civil.</small>';meDot.bindPopup(html,{autoPan:false});if(meDot.isPopupOpen())meDot.setPopupContent(html)}
 function toggleGps(){const b=document.getElementById('gps');
@@ -341,8 +347,12 @@ Z.forEach((z,i)=>{
  dots[i]=L.circleMarker([z.la,z.lo],{radius:7,weight:2,color:'#fff',fillOpacity:1}).bindTooltip(z.n,{permanent:true,direction:dir[0],offset:dir[1],className:'lbl'}).on('click',()=>pick(i,false)).addTo(map);
 });
 L.marker([-25.2938,-57.7192],{pane:'city',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:'<span class="city">Clorinda</span>'})}).addTo(map);
+const ringLine=L.polygon(RING,{color:'#2f6aa3',weight:2.5,dashArray:'7 5',fill:false,interactive:true}).bindTooltip('Anillo de defensas (trazado aproximado)',{sticky:true}).addTo(map);
 const zoomCls=()=>map.getContainer().classList.toggle('far',map.getZoom()<14);map.on('zoomend',zoomCls);zoomCls();
 
+const zin=Z.map(z=>inRing(z.la,z.lo));
+const zb=i=>useDef&&zin[i]?4:band(Z[i].b,H);
+const PROT='Está dentro del anillo de defensas de la ciudad (trazado aproximado). El río no entra mientras las defensas resistan; el riesgo es el agua de lluvia que se acumula si el bombeo no alcanza.';
 function paint(){
  if(!G)return;const a=img.data,w=H*10;
  for(let i=0;i<G.length;i++){let v=G[i];const j=i*4;let k=1;
@@ -350,25 +360,27 @@ function paint(){
   if(v>=253){a[j+3]=0;continue}
   const d=v-w;if(d>40){a[j+3]=0;continue}
   let c,al;
+  if(useDef&&IN&&IN[i]&&k===1){if(d<=25){a[j]=47;a[j+1]=106;a[j+2]=163;a[j+3]=d<=10?70:40}else a[j+3]=0;continue}
   if(d<=10){const t=Math.min(1,Math.max(0,(10-d)/30));c=[217-t*75,47-t*30,58-t*36];al=150+t*80}
   else if(d<=25){c=[240,122,26];al=135}else{c=[226,173,0];al=95}
   a[j]=c[0];a[j+1]=c[1];a[j+2]=c[2];a[j+3]=al*k}
  cx.putImageData(img,0,0);expo.setUrl(cv.toDataURL());
 }
 function ground(la,lo){const x=Math.floor((lo-W0)/(E0-W0)*GW),y=Math.floor((N0-la)/(N0-S0)*GH);if(!G||x<0||y<0||x>=GW||y>=GH)return null;return G[y*GW+x]}
-const tag=c=>'<span class="ptag" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+(c===3?'Fuera de las franjas':'Exposición '+CAT[c][0].toLowerCase())+'</span>';
+const tag=c=>'<span class="ptag" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+(c===4?'Protegido por defensas':c===3?'Fuera de las franjas':'Exposición '+CAT[c][0].toLowerCase())+'</span>';
 map.on('click',e=>{
  const v=ground(e.latlng.lat,e.latlng.lng);let html;
  if(v===null)html='Fuera del área analizada.';
  else if(v===253&&showPY&&GPY){const x=Math.floor((e.latlng.lng-W0)/(E0-W0)*GW),y=Math.floor((N0-e.latlng.lat)/(N0-S0)*GH),q=GPY[y*GW+x];if(q>=253)html='<b>Río o agua permanente</b>';else{const c=band(q,H),d=(q-H*10)/10;html='<b>Punto en Paraguay</b> <small>(aproximado)</small><br>'+tag(c)+'<br>'+(d<=0?'Terreno unos '+fmt(-d)+' m por debajo':'Terreno unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m en Puerto Pilcomayo.'}}
  else if(v===253)html='<b>Paraguay</b><br>Activá «Mostrar Paraguay (aproximado)» en el panel para ver esta zona.';
  else if(v===255)html='<b>Río o agua permanente</b>';
+ else if(useDef&&inRing(e.latlng.lat,e.latlng.lng)){html='<b>Punto del mapa</b><br>'+tag(4)+'<br>'+PROT}
  else{const c=band(v,H),d=(v-H*10)/10;html='<b>Punto del mapa</b><br>'+tag(c)+'<br>'+(d<=0?'Terreno unos '+fmt(-d)+' m por debajo':'Terreno unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m.'}
  L.popup().setLatLng(e.latlng).setContent(html).openOn(map);
 });
 function pick(i,fly=true){
- const z=Z[i],c=band(z.b,H),enter=Math.max(0,(z.b-10)/10);
- const html='<b>'+z.n+'</b><br><small>'+SEC[z.s][0]+'</small><br>'+tag(c)+'<br>Con '+fmt(H)+' m. Pasa a alta desde <b>'+fmt(enter)+' m</b>.'+(z.p?'<br><small>Sector registrado en ReNaBaP</small>':'');
+ const z=Z[i],c=zb(i),raw=band(z.b,H),enter=Math.max(0,(z.b-10)/10);
+ const html='<b>'+z.n+'</b><br><small>'+SEC[z.s][0]+'</small><br>'+tag(c)+'<br>'+(c===4?PROT+'<br><small>Sin defensas, con '+fmt(H)+' m tendría exposición '+(raw===3?'nula':CAT[raw][0].toLowerCase())+' (alta desde '+fmt(enter)+' m).</small>':'Con '+fmt(H)+' m. Pasa a alta desde <b>'+fmt(enter)+' m</b>.')+(z.p?'<br><small>Sector registrado en ReNaBaP</small>':'');
  if(fly)map.flyTo([z.la,z.lo],16,{duration:.6});
  L.popup().setLatLng([z.la,z.lo]).setContent(html).openOn(map);
 }
@@ -378,13 +390,13 @@ function render(){
  $('out').textContent=fmt(H)+' m';
  for(const b of $('pre').children)b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-H)<.001);
  const n=[0,0,0,0];
- Z.forEach((z,i)=>{const c=band(z.b,H);n[c]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
+ Z.forEach((z,i)=>{const c=zb(i);n[Math.min(c,3)]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
  ZP.forEach((z,i)=>pyDots[i].setStyle({color:CAT[band(z.b,H)][1]}));
  const open=[...document.querySelectorAll('.sec')].map(d=>d.open);
  $('secs').innerHTML=SEC.map(([t,s],k)=>{
   const list=Z.map((z,i)=>({z,i})).filter(o=>o.z.s===k).sort((a,b)=>a.z.b-b.z.b);
-  const hi=list.filter(o=>band(o.z.b,H)===0).length;
-  return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(hi?CAT[0][1]:CAT[3][1])+'">'+hi+' en alta</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=band(z.b,H);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>Alta desde '+fmt(Math.max(0,(z.b-10)/10))+' m</small></span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
+  const hi=list.filter(o=>zb(o.i)===0).length;
+  return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(hi?CAT[0][1]:CAT[3][1])+'">'+hi+' en alta</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10)/10))+' m</small></span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
  cancelAnimationFrame(frame);frame=requestAnimationFrame(paint);
  if(typeof meInfo==='function')meInfo();
 }
@@ -393,6 +405,7 @@ $('secs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]'
 function set(v){H=Math.round(v*100)/100;$('lv').value=Math.round(H*100);render()}
 $('lv').addEventListener('input',e=>set(+e.target.value/100));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.v)});
+$('deft').addEventListener('change',e=>{useDef=e.target.checked;$('defn').textContent=useDef?'Dentro del anillo de defensas (línea azul punteada) el río no entra mientras las defensas resistan. Desactivá esta opción para ver qué pasaría si fallaran.':'Mostrando qué pasaría si fallaran las defensas: el cálculo compara solo el terreno con la altura del río.';render()});
 $('pyt').addEventListener('change',e=>{showPY=e.target.checked;$('pyn').hidden=!showPY;pyDim.setStyle({fillOpacity:showPY?.06:.38});if(showPY){pyGroup.addTo(map);if(!GPY)fetch('dem_py.json').then(r=>r.json()).then(s=>{const b=atob(s);GPY=new Uint8Array(b.length);for(let i=0;i<b.length;i++)GPY[i]=b.charCodeAt(i);paint()});else paint()}else{map.removeLayer(pyGroup);paint()}});
 let anim=null;
 $('play').addEventListener('click',()=>{
@@ -436,7 +449,9 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
  spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura oficial informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
-fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);paint()});
+fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);
+ IN=new Uint8Array(GW*GH);for(let y=0;y<GH;y++){const la=N0+(S0-N0)*(y+.5)/GH;for(let x=0;x<GW;x++)IN[y*GW+x]=inRing(la,W0+(E0-W0)*(x+.5)/GW)?1:0}
+ paint()});
 render();
 function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=Math.max(0,Math.round((Date.now()-t)/6e4));
  const txt=m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h'+(m%60&&m<600?' '+(m%60)+' min':''):'hace '+Math.floor(m/1440)+' d';
