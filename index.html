@@ -193,7 +193,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
     <div class="same">
      <div><span>14 dic 1982</span><strong>7,10 m</strong><em>Llegó a 9,22 m cinco meses después (mayo de 1983).</em></div>
      <div><span>14 dic 2015</span><strong>7,31 m</strong><em>Llegó a 8,30 m dieciocho días después (1 de enero de 2016).</em></div>
-     <div class="hoy"><span>14 dic 2026</span><strong id="sameHoy">7,20 m</strong><em>Dato oficial del Municipio de Clorinda.</em></div>
+     <div class="hoy"><span>14 dic 2026</span><strong id="sameHoy">7,20 m</strong><em id="sameTxt">Dato oficial más reciente.</em></div>
     </div>
     <h3 class="hh">Claves para entender</h3>
     <ul class="keys">
@@ -204,7 +204,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
      <li><b>Una diferencia con 1983:</b> el sistema de defensas de la ciudad se levantó a partir de aquella crecida.</li>
     </ul>
     <p class="hnote">Estas comparaciones ayudan a dimensionar la crecida, pero no son un pronóstico: cada año depende de las lluvias en toda la cuenca.</p>
-    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy y suba de 20 días: intendente de Clorinda en la <a href="https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/">Agencia de Noticias Formosa</a>, 14/12/2026 · proyección: <a href="https://www.abc.com.py/clima/2026/12/11/rio-paraguay-supera-el-nivel-de-alerta-y-podria-alcanzar-niveles-historicos-en-enero/">ANNP (Paraguay) en ABC Color</a>, 11/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
+    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <a href="https://snih.hidricosargentina.gob.ar/">Sistema Nacional de Información Hídrica</a> (Nación), 14/12 16 h, dato sin validar · suba de 20 días: intendente de Clorinda en la <a href="https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/">Agencia de Noticias Formosa</a>, 14/12/2026 · proyección: <a href="https://www.abc.com.py/clima/2026/12/11/rio-paraguay-supera-el-nivel-de-alerta-y-podria-alcanzar-niveles-historicos-en-enero/">ANNP (Paraguay) en ABC Color</a>, 11/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
    </div>
   </details>
   <details class="card" id="defensas">
@@ -410,7 +410,7 @@ function spark(S){
  g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(D.alert)+'" y2="'+y(D.alert)+'" stroke="#f07a1a" stroke-dasharray="3 3"/><line x1="'+L+'" x2="'+W+'" y1="'+y(D.evac)+'" y2="'+y(D.evac)+'" stroke="#d92f3a" stroke-dasharray="4 3"/>';
  const p=s.map(([t,h],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(h).toFixed(1)).join('');
  g+='<path d="'+p+' L'+x(D.at)+' '+y(0)+' L'+L+' '+y(0)+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(D.at)+'" cy="'+y(D.h)+'" r="4" fill="#0b3a52"/>';
- if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">'+fmt(est)+' m · Municipio</text>';
+ if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">'+fmt(est)+' m · '+((J0&&J0.aviso&&J0.aviso.corto)||'Municipio')+'</text>';
  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=g;
 }
 
@@ -431,7 +431,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pts=(A.puntos||[A.texto]).map(t=>'<li>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</li>').join('');
   av.innerHTML='<b class="t">'+esc(A.titulo)+'</b><ul>'+pts+'</ul><span class="fu">Fuente: <a target="_blank" rel="noopener" href="'+esc(A.url)+'">'+esc(A.fuente)+'</a></span>';
-  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Oficial · '+fmt(A.estimado),A.estimado]);pres[0][0]='Prefectura · '+fmt(D.h);$('hS').textContent='Oficial · Municipio';$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">Informado por el Municipio de Clorinda · '+A.fuente.replace(/^.*?, /,'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=true;}}
+  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Oficial · '+fmt(A.estimado),A.estimado]);pres[0][0]='Prefectura · '+fmt(D.h);$('hS').textContent='Oficial · '+(A.corto||'Municipio');$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.cuando||A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">Informado por '+(A.quien||'el Municipio de Clorinda')+' · '+(A.cuando||A.fuente.replace(/^.*?, /,''))+(A.nota?'<br>'+A.nota:'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=true;}}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
  spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura oficial informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
@@ -460,7 +460,7 @@ PUMPS.filter(p=>p.u).forEach(p=>{
 $('plist').innerHTML=PUMPS.map(p=>'<li><span>'+p.n+'</span><em>'+(p.u?'en el mapa (aprox.)':'sin ubicación publicada')+'</em></li>').join('');
 const PB=L.control({position:'topright'});PB.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='pumpb';b.type='button';b.setAttribute('aria-pressed','false');b.textContent='Bombas';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on){pumpLayer.addTo(map);$('defensas').open=true}else map.removeLayer(pumpLayer)};return b};PB.addTo(map);
 $('news').innerHTML=NEWS.map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' <a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a></li>').join('');
-function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?fmt(J0.aviso.estimado)+' m (dato oficial del Municipio de Clorinda, '+J0.aviso.fuente.replace(/^.*?, /,'').slice(0,5)+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
+function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?fmt(J0.aviso.estimado)+' m (dato oficial '+('de '+(J0.aviso.quien||'el Municipio de Clorinda')).replace(/^de el /,'del ')+', '+(J0.aviso.cuando||J0.aviso.fuente.replace(/^.*?, /,'').slice(0,5))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
 $('share').addEventListener('click',async()=>{const url='https://rioclorinda.github.io',t=shareTxt();
  if(navigator.share){try{await navigator.share({title:'Río Paraguay en Clorinda',text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  const w=window.open('https://wa.me/?text='+encodeURIComponent(t+' '+url),'_blank');if(w)try{w.opener=null}catch(e){}
