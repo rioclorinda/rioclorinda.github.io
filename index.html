@@ -391,7 +391,8 @@ function reach(key,Gx,PYx,INx,gw,w,pyOn){
  const n=Gx.length;let R=RS[key];if(!R){R=RS[key]={r:new Uint8Array(n),q:new Int32Array(n)}}else R.r.fill(0);
  const RCH=R.r,QU=R.q;
  let qh=0,qt=0;
- for(let i=0;i<n;i++)if(Gx[i]===255){RCH[i]=1;QU[qt++]=i}
+ const ok=i=>{const v=Gx[i];return v<253&&v-w<=40};
+ for(let i=0;i<n;i++){const x=i%gw;if(Gx[i]===255||(ok(i)&&((x>0&&Gx[i-1]===253)||(x<gw-1&&Gx[i+1]===253)||(i>=gw&&Gx[i-gw]===253)||(i+gw<n&&Gx[i+gw]===253)))&&!(useDef&&INx&&INx[i])){RCH[i]=1;QU[qt++]=i}}
  while(qh<qt){const i=QU[qh++],x=i%gw;
   for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,i-gw,i+gw]){
    if(j<0||j>=n||RCH[j])continue;let v=Gx[j];if(v===253)v=pyOn&&PYx?PYx[j]:254;
