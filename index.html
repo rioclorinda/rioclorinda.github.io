@@ -52,6 +52,9 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 .big{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .big small{font-size:18px;color:var(--mut)}
 .lvl p{margin:0;font-size:13px;color:var(--mut)}
+.lvl .nof{display:inline-block;background:#fbf1dc;color:#6b4a12;border:1px solid #eadfc8;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:800;margin-bottom:4px}
+#offi{color:var(--ink);font-weight:600}
+.lvl .exp{font-weight:500;font-size:13px;color:var(--mut)}
 .lvl .tr{font-weight:700;color:var(--ink);font-size:15px}
 #spark{width:100%;height:120px;display:block;grid-column:1/-1;margin-top:8px}
 #spark text{font-size:10px;fill:var(--mut);font-family:Archivo,sans-serif}
@@ -73,8 +76,8 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 </style>
   <div class="blk">
    <div class="alerta" id="aviso" hidden></div>
-   <h2>Último valor oficial medido</h2>
-   <div class="lvl"><div class="big" id="big">–</div><div><p class="tr" id="trend"></p><p id="when"></p><p>Alerta 5,35 m · Evacuación 6,00 m</p></div><svg id="spark" aria-hidden="true"></svg></div>
+   <h2 id="lvlT">Altura del río en Puerto Pilcomayo</h2>
+   <div class="lvl"><div class="big" id="big">–</div><div><p class="tr" id="trend"></p><p id="when"></p><p id="offi" hidden></p><p>Alerta 5,35 m · Evacuación 6,00 m</p></div><svg id="spark" aria-hidden="true"></svg></div>
    <p class="note" id="stale"></p>
    <a class="histbtn" href="#historia" id="histbtn"><span>¿Qué tan grande es esta crecida?</span><b id="histmini">Ver récords</b></a>
   </div>
@@ -107,7 +110,6 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
    <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1100" step="1" aria-label="Altura simulada en metros"></div>
    <div class="pre" id="pre"></div>
    <button id="play">▶ Ver subir el río de 5 a 11 m</button>
-   <div class="counts" id="counts"></div>
    <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span></div>
    <label class="sw"><input type="checkbox" id="pyt"><span></span>Mostrar Paraguay (aproximado)</label>
    <p class="swn" id="pyn" hidden>Lado paraguayo con la misma referencia de Puerto Pilcomayo: es menos preciso. Paraguay usa sus propias escalas (Asunción y otras).</p>
@@ -138,6 +140,17 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .cb p{margin:0 0 10px;font-size:14px}
 .hist{background:linear-gradient(#fff8f0,#fff);border-top:5px solid var(--hi)}
 .hist>summary b{font-size:18px}
+.hh{font-size:14px;font-weight:800;margin:16px 0 6px;color:var(--deep)}
+.same{display:grid;gap:6px}
+.same div{display:grid;grid-template-columns:88px 62px minmax(0,1fr);gap:8px;align-items:baseline;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.same span{color:var(--mut);font-weight:700}
+.same strong{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.same em{font-style:normal;color:var(--mut);font-size:12.5px;line-height:1.35}
+.same .hoy{border-color:var(--hi);background:#fff5f5}.same .hoy strong{color:var(--hi)}
+.keys{margin:0;padding-left:18px;font-size:13.5px}
+.keys li{margin:0 0 7px}
+.hnote{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+@media(max-width:420px){.same div{grid-template-columns:78px 56px minmax(0,1fr);font-size:12.5px}}
 .hrow{display:grid;grid-template-columns:62px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
 .hrow .t{height:18px;background:#eef3f5;border-radius:5px;position:relative;overflow:hidden}
 .hrow .f{height:100%;border-radius:5px;background:#9fb1b8}
@@ -167,11 +180,27 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .pump{width:26px;height:26px;border-radius:7px;background:#1261d6;color:#fff;font:800 13px/26px Archivo,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 5px #0006}
 </style>
   <details class="card hist" id="historia" open>
-   <summary><b>¿Qué tan grande es esta crecida?</b><small>Comparación con las mayores crecidas medidas en Puerto Pilcomayo</small></summary>
+   <summary><b>¿Qué tan grande es esta crecida?</b><small>Comparación con crecidas anteriores registradas en Puerto Pilcomayo</small></summary>
    <div class="cb">
-    <div class="hgap"><strong id="hgapN">2,02 m</strong><span id="hgapT">por debajo del récord histórico de 1983 (9,22 m), tomando la altura informada hoy.</span></div>
+    <div class="hgap"><strong id="hgapN">2,02 m</strong><span id="hgapT"></span></div>
+    <h3 class="hh">Algunas de las mayores crecidas</h3>
     <div id="hrows"></div>
-    <p class="src">Récords: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo), máximo de cada año. Hoy: altura informada por el intendente de Clorinda a la <a href="https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/">Agencia de Noticias Formosa</a>, 14/12/2026.</p>
+    <h3 class="hh">El mismo día, en otros años</h3>
+    <div class="same">
+     <div><span>14 dic 1982</span><strong>7,10 m</strong><em>Llegó a 9,22 m cinco meses después (mayo de 1983).</em></div>
+     <div><span>14 dic 2015</span><strong>7,31 m</strong><em>Llegó a 8,30 m dieciocho días después (1 de enero de 2016).</em></div>
+     <div class="hoy"><span>14 dic 2026</span><strong id="sameHoy">7,20 m</strong><em>Altura informada hoy.</em></div>
+    </div>
+    <h3 class="hh">Claves para entender</h3>
+    <ul class="keys">
+     <li><b>Subió muy rápido:</b> el río aumentó casi 5 metros en 20 días, de 2,42 m el 21 de noviembre a 7,20 m el 14 de diciembre.</li>
+     <li><b>Llegó temprano en el año:</b> la mayoría de las grandes crecidas tuvieron su pico entre mayo y julio. En 1982 y en 2015 el río ya estaba alto en diciembre, como ahora, y siguió subiendo durante semanas.</li>
+     <li><b>Es un nivel poco frecuente:</b> según los valores de referencia del INA, el río supera los 6,89 m apenas el 5% del tiempo.</li>
+     <li><b>Qué esperan los técnicos:</b> en Paraguay advierten que, si sigue el ritmo actual, en enero podría acercarse a los niveles de 1982-1983.</li>
+     <li><b>Una diferencia con 1983:</b> el sistema de defensas de la ciudad se levantó a partir de aquella crecida.</li>
+    </ul>
+    <p class="hnote">Estas comparaciones ayudan a dimensionar la crecida, pero no son un pronóstico: cada año depende de las lluvias en toda la cuenca.</p>
+    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy y suba de 20 días: intendente de Clorinda en la <a href="https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/">Agencia de Noticias Formosa</a>, 14/12/2026 · proyección: <a href="https://www.abc.com.py/clima/2026/12/11/rio-paraguay-supera-el-nivel-de-alerta-y-podria-alcanzar-niveles-historicos-en-enero/">ANNP (Paraguay) en ABC Color</a>, 11/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
    </div>
   </details>
   <details class="card" id="defensas">
@@ -190,42 +219,6 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
    <div class="cb"><ul class="news" id="news"></ul></div>
   </details>
   <div id="secs"></div>
-<style>
-.com{padding:18px 18px 6px;border-top:6px solid var(--deep);background:#f7fafb}
-.com .k{font-size:12px;font-weight:700;color:var(--mut);text-transform:none;margin:0}
-.com h2{font-size:19px;line-height:1.2;margin:2px 0 10px;font-weight:800}
-.com p{margin:0 0 10px;font-size:14px}
-.com .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}
-.com .big3 div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
-.com .big3 strong{display:block;font-size:22px;font-weight:800;color:var(--hi);line-height:1.1}
-.com .big3 span{font-size:12px;color:var(--mut);line-height:1.25;display:block}
-.com h3{font-size:15px;margin:14px 0 6px}
-.com ol{margin:0 0 10px;padding-left:20px;font-size:14px}
-.com ol li{margin-bottom:6px}
-.tel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 12px}
-.tel div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
-.tel b{display:block;font-size:20px;color:var(--deep)}
-.com .fine{font-size:12px;color:var(--mut)}
-</style>
-  <section class="com" aria-labelledby="comT">
-   <p class="k">Comunicado · Escenario extremo</p>
-   <h2 id="comT">Qué podría pasar si el río llega a 11 metros en Puerto Pilcomayo</h2>
-   <p>Es un escenario hipotético, calculado con el mapa de este sitio. Once metros serían varios metros por encima del nivel actual, que ya superó los 7 m y la escala de medición. No es un pronóstico oficial.</p>
-   <div class="big3"><div><strong id="c11z">20 de 23</strong><span>zonas en exposición alta</span></div><div><strong id="c11u">≈3 de 10</strong><span>manzanas urbanas bajo el agua estimada</span></div><div><strong>3 de 3</strong><span>sectores de la ciudad afectados</span></div></div>
-   <p id="c11t">Con 11 m, la exposición alta llegaría a los tres sectores: el casco y los barrios del este de la Ruta 11 (incluido el Centro), los barrios del oeste y Puerto Pilcomayo. Solo quedarían en exposición media 1º de Mayo, 300 Viviendas y Libertad. El cálculo no incluye las defensas ni el bombeo: lo que ocurra en la realidad depende en gran parte de que el anillo de defensas resista.</p>
-   <h3>Recomendaciones para los vecinos</h3>
-   <ol>
-    <li><b>Informate solo por canales oficiales</b> (Defensa Civil y Municipio de Clorinda) y no compartas cifras sin fuente.</li>
-    <li><b>Prepará una mochila de emergencia:</b> documentos en bolsa plástica, medicamentos, linterna, radio a pilas, cargador, agua y alimentos para 72 horas.</li>
-    <li><b>Si vivís en zona baja o cerca de la ribera,</b> acordá desde ahora con tu familia a dónde ir y cómo llegar, pensando en personas mayores, chicos, personas con discapacidad y mascotas.</li>
-    <li><b>Subí a lugares altos</b> muebles, electrodomésticos y papeles importantes.</li>
-    <li><b>Si el agua entra a tu casa,</b> cortá la luz y el gas desde la llave general, solo si podés hacerlo sin tocar agua.</li>
-    <li><b>No camines ni manejes por calles inundadas:</b> la corriente arrastra y puede haber pozos, cables o tapas abiertas.</li>
-    <li><b>Si las autoridades piden evacuar, hacelo sin demora.</b></li>
-   </ol>
-   <div class="tel"><div><b>103</b>Defensa Civil</div><div><b>100</b>Bomberos</div><div><b>101</b>Policía</div><div><b>107</b>Emergencias médicas</div></div>
-   <p class="fine">Comunicado elaborado con la estimación de este sitio, con datos de Prefectura Naval Argentina e INA. No reemplaza las indicaciones de Defensa Civil.</p>
-  </section>
 <style>
 .foot{padding:14px 18px 22px;font-size:12.5px;color:var(--mut)}
 .foot strong{color:var(--ink)}
@@ -268,7 +261,7 @@ body.fs{overflow:hidden}
 <script src="vendor/leaflet.js"></script>
 <script>
 
-const REC=[['1983',9.22,'30 may'],['1992',8.80,'6 jun'],['2019',8.03,'29 may'],['2014',7.85,'12 jul'],['1998',7.60,'6 may']];
+const REC=[['1983',9.22,'30 de mayo de 1983'],['1992',8.80,'6 de junio de 1992'],['2016',8.30,'1 de enero de 2016'],['2019',8.03,'29 de mayo de 2019'],['2014',7.85,'12 de julio de 2014'],['1998',7.60,'6 de mayo de 1998']];
 const PUMPS=[
  {n:'Ytororó',la:-25.2958,lo:-57.7060,d:'Sobre la costanera, al inicio de la avenida España, entre los barrios 25 de Mayo y San Cayetano. Es una de las estaciones más grandes de la ciudad.',u:1},
  {n:'Zanjón Céntrico',la:-25.2898,lo:-57.7062,d:'Costanera y calle Italia. Recibe el agua del zanjón que drena el centro de la ciudad.',u:1},
@@ -382,7 +375,6 @@ function render(){
  const n=[0,0,0,0];
  Z.forEach((z,i)=>{const c=band(z.b,H);n[c]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
  ZP.forEach((z,i)=>pyDots[i].setStyle({color:CAT[band(z.b,H)][1]}));
- $('counts').innerHTML=CAT.map(([l,c],i)=>'<div style="border-color:'+c+'"><strong>'+n[i]+'</strong><span>'+l+'</span></div>').join('');
  const open=[...document.querySelectorAll('.sec')].map(d=>d.open);
  $('secs').innerHTML=SEC.map(([t,s],k)=>{
   const list=Z.map((z,i)=>({z,i})).filter(o=>o.z.s===k).sort((a,b)=>a.z.b-b.z.b);
@@ -425,7 +417,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('big').innerHTML=fmt(D.h)+'<small> m</small>';
  const c=Math.round((D.h-D.prev)*100),hh=Math.round((T(D.at)-T(D.before))/36e5);
  $('trend').textContent=(c>0?'Sube ':c<0?'Baja ':'Estable ')+(c?Math.abs(c)+' cm en '+hh+' h':'');
- $('when').textContent='Medido el '+dt(D.at)+' · nivel de '+(st==='Normal'?'normalidad':st.toLowerCase());
+ $('when').textContent='Medición oficial del '+dt(D.at)+' · nivel de '+(st==='Normal'?'normalidad':st.toLowerCase());
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
  $('stale').innerHTML=(age>12?'Dato con '+Math.round(age)+' h de demora'+(J.pilcomayo_estado&&!/CRECE|BAJA|ESTAC/.test(J.pilcomayo_estado)?' (Prefectura informa '+J.pilcomayo_estado+')':'')+'. ':'')+'<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Ver Prefectura</a>';
   const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
@@ -433,13 +425,12 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pts=(A.puntos||[A.texto]).map(t=>'<li>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</li>').join('');
   av.innerHTML='<b class="t">'+esc(A.titulo)+'</b><ul>'+pts+'</ul><span class="fu">Fuente: <a target="_blank" rel="noopener" href="'+esc(A.url)+'">'+esc(A.fuente)+'</a></span>';
-  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Informado · '+fmt(A.estimado),A.estimado]);$('hS').textContent='Escala superada';$('hH').textContent='+7 m';}}
+  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Informado · '+fmt(A.estimado),A.estimado]);$('hS').textContent='Informado · no oficial';$('hS').style.background='#b7791f';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent='oficial '+fmt(D.h)+' m';$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="nof">Informado · fuente no oficial</span><br><span class="exp">Municipio de Clorinda · '+A.fuente.replace(/^.*?, /,'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=false;of.textContent='Último valor oficial: '+fmt(D.h)+' m · '+dt(D.at);}}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
  spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);paint()});
 render();
-{const n=Z.filter(z=>band(z.b,11)===0).length;$('c11z').textContent=n+' de '+Z.length}
 function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=Math.max(0,Math.round((Date.now()-t)/6e4));
  const txt=m<1?'recién':m<60?'hace '+m+' min':m<1440?'hace '+Math.floor(m/60)+' h'+(m%60&&m<600?' '+(m%60)+' min':''):'hace '+Math.floor(m/1440)+' d';
  $('ftxt').textContent='Sitio actualizado '+txt;const f=$('fresh');f.classList.toggle('old',m>=240&&m<720);f.classList.toggle('stale',m>=720);
@@ -448,10 +439,11 @@ setInterval(fresh,30000);
 function hist(hoy,lab){
  const rows=[['Hoy',hoy,lab,1]].concat(REC.map(([y,v,d],i)=>[y,v,d,0,i===0]));
  const mx=10;
- $('hrows').innerHTML=rows.sort((a,b)=>b[1]-a[1]).map(([y,v,d,now,rec])=>'<div class="hrow'+(now?' now':'')+(rec?' rec':'')+'"><span>'+y+'</span><div class="t" title="'+d+'"><div class="f" style="width:'+(v/mx*100).toFixed(1)+'%"></div></div><b>'+fmt(v)+' m</b></div>').join('');
+ $('hrows').innerHTML=rows.sort((a,b)=>b[1]-a[1]).map(([y,v,d,now,rec])=>'<div class="hrow'+(now?' now':'')+(rec?' rec':'')+'"><span>'+y+'</span><div class="t" title="'+(now?d:'Máximo del '+d)+'"><div class="f" style="width:'+(v/mx*100).toFixed(1)+'%"></div></div><b>'+fmt(v)+' m</b></div>').join('');
  const g=REC[0][1]-hoy,beat=REC.filter(r=>r[1]<hoy).map(r=>r[0]);
  $('hgapN').textContent=fmt(Math.abs(g))+' m';
- $('hgapT').textContent=(g>0?'por debajo del récord histórico de 1983 (9,22 m)':'por encima del récord histórico de 1983 (9,22 m)')+', tomando '+lab+'.'+(beat.length?' Ya superó la crecida de '+beat.join(', ')+'.':'');
+ $('hgapT').textContent=(g>0?'por debajo del récord de 1983 (9,22 m)':'por encima del récord de 1983 (9,22 m)')+', tomando '+lab+'.'+(beat.length?' Ya superó el pico de '+beat.join(' y ')+'.':' Todavía no superó ninguno de los picos de la lista.');
+ $('sameHoy').textContent=fmt(hoy)+' m';
  $('histmini').textContent='A '+fmt(Math.max(0,g))+' m del récord';
 }
 const pumpLayer=L.layerGroup();
