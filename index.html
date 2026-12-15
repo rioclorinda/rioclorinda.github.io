@@ -255,6 +255,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .city{display:block;transform:translate(-50%,-50%);font:800 26px/1 Archivo,sans-serif;letter-spacing:.02em;color:#0b3a52;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff,0 0 14px #fffc}
 .far .city{font-size:20px}
 .far .lbl{display:none}
+.far .lbl.risk{display:block;font-size:11px;padding:1px 5px}
 .leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.45}
 .leaflet-popup-content b{font-size:15px}
 .prep{margin-top:6px;background:#fbf3e2;color:#5b3c09;border-radius:6px;padding:5px 8px;font-size:13px}
@@ -383,7 +384,7 @@ L.polygon([[[-60,-75],[-60,-40],[10,-40],[10,-75]],CALC],{stroke:false,fillColor
 L.polygon(CALC,{color:'#5b6670',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).addTo(map);
 L.marker([S2,(W2+E0)/2],{interactive:false,icon:L.divIcon({className:'outlab',html:'<span>Fuera de esta zona el mapa no calcula la exposición. Sin color no significa sin riesgo.</span>',iconSize:[250,40],iconAnchor:[125,-6]})}).addTo(map);
 const ringLine=L.polygon(RING,{color:'#2f6aa3',weight:2.5,dashArray:'7 5',fill:false,interactive:true}).bindTooltip('Anillo de defensas (trazado aproximado)',{sticky:true}).addTo(map);
-const zoomCls=()=>map.getContainer().classList.toggle('far',map.getZoom()<14);map.on('zoomend',zoomCls);zoomCls();
+const zoomCls=()=>{const f=map.getZoom()<14;map.getContainer().classList.toggle('far',f);dots.forEach(d=>d.setRadius(f?6:9))};map.on('zoomend',zoomCls);zoomCls();
 
 const zin=Z.map(z=>inRing(z.la,z.lo));
 const zb=i=>{const r=band(Z[i].b,H);return useDef&&zin[i]&&r<3?4:r};
@@ -445,7 +446,7 @@ function render(){
  $('out').textContent=fmt(H)+' m';
  for(const b of $('pre').children)b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-H)<.001);
  const n=[0,0,0,0];
- Z.forEach((z,i)=>{const c=zb(i);n[Math.min(c,3)]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
+ Z.forEach((z,i)=>{const c=zb(i);const te=dots[i].getTooltip()&&dots[i].getTooltip().getElement();if(te)te.classList.toggle('risk',c<3);n[Math.min(c,3)]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
  ZP.forEach((z,i)=>pyDots[i].setStyle({color:CAT[band(z.b,H)][1]}));
  const open=[...document.querySelectorAll('.sec')].map(d=>d.open);
  $('secs').innerHTML=SEC.map(([t,s],k)=>{
