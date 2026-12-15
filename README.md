@@ -8,6 +8,8 @@ Mapa interactivo de exposición estimada a la crecida del río Paraguay en los b
 
 - La altura oficial del río en Puerto Pilcomayo, con sus niveles de alerta (5,35 m) y de evacuación (6,00 m).
 - Un simulador de altura: cómo cambia la exposición de cada barrio y sector a medida que sube el río.
+- Comparación con las mayores crecidas registradas (1983, 1992, 2019, 2014 y 1998).
+- Defensas y estaciones de bombeo de la ciudad, y los últimos comunicados oficiales.
 - El análisis se centra en el lado argentino. El lado paraguayo se puede ver como referencia aproximada.
 
 ## Actualización
