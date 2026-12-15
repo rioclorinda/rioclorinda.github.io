@@ -53,7 +53,8 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 .big small{font-size:18px;color:var(--mut)}
 .lvl p{margin:0;font-size:13px;color:var(--mut)}
 .lvl .nof{display:inline-block;background:#fbf1dc;color:#6b4a12;border:1px solid #eadfc8;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:800;margin-bottom:4px}
-#offi{color:var(--ink);font-weight:600}
+#offi{color:var(--mut);font-size:12px;font-weight:400;line-height:1.35}
+.lvl .ofi{display:inline-block;background:#e6f4ec;color:#145c39;border:1px solid #bfe3cf;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:800;margin-bottom:4px}
 .lvl .exp{font-weight:500;font-size:13px;color:var(--mut)}
 .lvl .tr{font-weight:700;color:var(--ink);font-size:15px}
 #spark{width:100%;height:120px;display:block;grid-column:1/-1;margin-top:8px}
@@ -189,7 +190,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
     <div class="same">
      <div><span>14 dic 1982</span><strong>7,10 m</strong><em>Llegó a 9,22 m cinco meses después (mayo de 1983).</em></div>
      <div><span>14 dic 2015</span><strong>7,31 m</strong><em>Llegó a 8,30 m dieciocho días después (1 de enero de 2016).</em></div>
-     <div class="hoy"><span>14 dic 2026</span><strong id="sameHoy">7,20 m</strong><em>Altura informada hoy.</em></div>
+     <div class="hoy"><span>14 dic 2026</span><strong id="sameHoy">7,20 m</strong><em>Dato oficial del Municipio de Clorinda.</em></div>
     </div>
     <h3 class="hh">Claves para entender</h3>
     <ul class="keys">
@@ -406,7 +407,7 @@ function spark(S){
  g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(D.alert)+'" y2="'+y(D.alert)+'" stroke="#f07a1a" stroke-dasharray="3 3"/><line x1="'+L+'" x2="'+W+'" y1="'+y(D.evac)+'" y2="'+y(D.evac)+'" stroke="#d92f3a" stroke-dasharray="4 3"/>';
  const p=s.map(([t,h],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(h).toFixed(1)).join('');
  g+='<path d="'+p+' L'+x(D.at)+' '+y(0)+' L'+L+' '+y(0)+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(D.at)+'" cy="'+y(D.h)+'" r="4" fill="#0b3a52"/>';
- if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">~'+fmt(est)+' informado</text>';
+ if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">~'+fmt(est)+' Municipio</text>';
  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=g;
 }
 
@@ -419,15 +420,15 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('trend').textContent=(c>0?'Sube ':c<0?'Baja ':'Estable ')+(c?Math.abs(c)+' cm en '+hh+' h':'');
  $('when').textContent='Medición oficial del '+dt(D.at)+' · nivel de '+(st==='Normal'?'normalidad':st.toLowerCase());
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
- $('stale').innerHTML=(age>12?'Dato con '+Math.round(age)+' h de demora'+(J.pilcomayo_estado&&!/CRECE|BAJA|ESTAC/.test(J.pilcomayo_estado)?' (Prefectura informa '+J.pilcomayo_estado+')':'')+'. ':'')+'<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Ver Prefectura</a>';
+ $('stale').innerHTML=(J.pilcomayo_estado==='S/E'?'Último registro de Prefectura: hace '+Math.round(age)+' h. ':age>12?'Dato con '+Math.round(age)+' h de demora. ':'')+'<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Ver Prefectura</a>';
   const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
  if(A&&J.pilcomayo_estado==='S/E'){const av=$('aviso');av.hidden=false;
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pts=(A.puntos||[A.texto]).map(t=>'<li>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</li>').join('');
   av.innerHTML='<b class="t">'+esc(A.titulo)+'</b><ul>'+pts+'</ul><span class="fu">Fuente: <a target="_blank" rel="noopener" href="'+esc(A.url)+'">'+esc(A.fuente)+'</a></span>';
-  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Informado · '+fmt(A.estimado),A.estimado]);$('hS').textContent='Informado · no oficial';$('hS').style.background='#b7791f';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent='oficial '+fmt(D.h)+' m';$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="nof">Informado · fuente no oficial</span><br><span class="exp">Municipio de Clorinda · '+A.fuente.replace(/^.*?, /,'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=false;of.textContent='Último valor oficial: '+fmt(D.h)+' m · '+dt(D.at);}}
+  $('trend').textContent='Sin medición: escala superada';if(A.estimado){ini=A.estimado;pres.splice(1,0,['Oficial · '+fmt(A.estimado),A.estimado]);pres[0][0]='Prefectura · '+fmt(D.h);$('hS').textContent='Oficial · Municipio';$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">Informado por el Municipio de Clorinda · '+A.fuente.replace(/^.*?, /,'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=false;of.textContent='La escala de Prefectura no registra valores desde el 12/12. Último valor medido: '+fmt(D.h)+' m.';}}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
- spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
+ spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura oficial informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);paint()});
 render();
