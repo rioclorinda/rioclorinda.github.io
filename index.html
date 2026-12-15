@@ -291,6 +291,7 @@ const PUMPS=[
  {n:'Ladrillerías',la:-25.2560,lo:-57.7330,d:'Zona de las ladrillerías de El Porteño.',u:1},
  {n:'Bolsón Grande'},{n:'Riacho Negro'},{n:'Guarapo'},{n:'Loyola'},{n:'Santiago del Estero'},{n:'Sarmiento'},{n:'Caniza'}];
 const NEWS=[
+ {f:'15/12',p:'ar',w:'Prefectura Naval Argentina',t:'Volvió a medir en Puerto Pilcomayo después de estar sin escala desde el sábado: 7,65 m a las 18 h, y el río continúa en ascenso.',u:'',s:'Clorinda al Día'},
  {f:'15/12',p:'ar',w:'Municipio de Clorinda',t:'Se declaró la emergencia hídrica (Decreto 2537). En 48 horas llovieron más de 170 mm. El agua potable volvió cerca del mediodía, con un generador en la planta potabilizadora.',u:'https://www.infobae.com/sociedad/2026/12/15/formosa-las-inundaciones-avanzan-sobre-clorinda-y-hay-evacuados-danos-materiales-y-problemas-de-suministro/',s:'Infobae'},
  {f:'14/12',p:'ar',w:'Municipio de Clorinda',t:'El río llegó a 7,20 m. Casi 600 familias dejaron sus casas entre el kilómetro 4 y el 11, y otras 100 están fuera del anillo de defensa. Se prevé evacuar 150 familias de Guadalupe y 53 de Porteñito según cómo siga el río.',u:'https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/',s:'Agenfor'},
  {f:'14/12',p:'ar',w:'Gobierno de Formosa',t:'Vialidad Provincial y el Municipio repararon una erosión en la defensa del barrio Bolsón Grande. Sigue el operativo de asistencia social, sanitaria y de seguridad.',u:'https://neahoy.com/2026/12/14/clorinda-repararon-un-tramo-de-la-defensa-y-continuan-los-trabajos-ante-la-crecida-del-rio-paraguay/',s:'NEA Hoy'},
@@ -498,7 +499,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('when').textContent='Medición oficial del '+dt(D.at)+' · nivel de '+(st==='Normal'?'normalidad':st.toLowerCase());
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
  const PNA='<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/" target="_blank" rel="noopener">Ver la página de Prefectura</a>';
- if(J.pilcomayo_estado==='S/E'){$('stale').className='pna';$('stale').innerHTML='<b>Prefectura Naval no está publicando mediciones</b>Desde el sábado 12 de diciembre, Prefectura no informa la altura del río en Puerto Pilcomayo, porque el agua superó la escala de medición. Su último valor fue de '+fmt(D.h)+' m. Cuando vuelva a medir, este sitio lo va a mostrar automáticamente. '+PNA+'.'}
+ if(J.pilcomayo_estado==='S/E'){$('stale').className='pna';$('stale').innerHTML=(J.aviso&&J.aviso.pna)?'<b>'+J.aviso.pna.t+'</b>'+J.aviso.pna.x+' '+PNA+'.':'<b>Prefectura Naval no está publicando mediciones</b>Desde el sábado 12 de diciembre, Prefectura no informa la altura del río en Puerto Pilcomayo, porque el agua superó la escala de medición. Su último valor fue de '+fmt(D.h)+' m. Cuando vuelva a medir, este sitio lo va a mostrar automáticamente. '+PNA+'.'}
  else $('stale').innerHTML=(age>12?'La última medición de Prefectura tiene '+Math.round(age)+' horas. ':'')+PNA+'.';
   const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
  if(A&&J.pilcomayo_estado==='S/E'){const av=$('aviso');av.hidden=false;
@@ -536,7 +537,7 @@ PUMPS.filter(p=>p.u).forEach(p=>{
 });
 $('plist').innerHTML=PUMPS.map(p=>'<li><span>'+p.n+'</span><em>'+(p.u?'en el mapa (aprox.)':'sin ubicación publicada')+'</em></li>').join('');
 const PB=L.control({position:'topright'});PB.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='pumpb';b.type='button';b.setAttribute('aria-pressed','false');b.textContent='Bombas';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on){pumpLayer.addTo(map);$('defensas').open=true}else map.removeLayer(pumpLayer)};return b};PB.addTo(map);
-$('news').innerHTML=NEWS.map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' <a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a></li>').join('');
+$('news').innerHTML=NEWS.map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' '+(n.u?'<a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a>':'<span class="fu">Fuente: '+n.s+'</span>')+'</li>').join('');
 function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?fmt(J0.aviso.estimado)+' m ('+(J0.aviso.etiqueta?'según '+J0.aviso.quien:'dato oficial '+('de '+(J0.aviso.quien||'el Municipio de Clorinda')).replace(/^de el /,'del '))+', '+(J0.aviso.cuando||J0.aviso.fuente.replace(/^.*?, /,'').slice(0,5))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
 $('share').addEventListener('click',async()=>{const url='https://rioclorinda.github.io',t=shareTxt();
  if(navigator.share){try{await navigator.share({title:'Río Paraguay en Clorinda',text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
