@@ -1,0 +1,34 @@
+name: Barrios de OpenStreetMap (una vez)
+
+on:
+  push:
+    paths:
+      - scripts/osm_barrios.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Bajar el repositorio
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sitio
+      - name: Consultar OpenStreetMap
+        working-directory: sitio
+        timeout-minutes: 8
+        run: python3 scripts/osm_barrios.py
+      - name: Guardar en la rama datos-osm
+        working-directory: sitio
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git checkout -b datos-osm
+          git add osm_barrios.json
+          git commit -m "Barrios de OpenStreetMap"
+          git push -f origin datos-osm
