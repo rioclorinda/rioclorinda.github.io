@@ -86,6 +86,23 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
 .alerta li strong{font-weight:800}
 .alerta .fu{display:block;margin-top:8px;font-size:12px;color:var(--mut)}
 .alerta .fu a{color:var(--river);font-weight:600}
+.afect h2{margin:0 0 4px}
+.afect .sub{margin:0 0 10px;color:var(--mut);font-size:12.5px;line-height:1.4}
+.afl{list-style:none;margin:0;padding:0}
+.afl li{border-top:1px solid var(--line)}
+.afl button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;width:100%;text-align:left;border:0;background:none;padding:9px 2px;cursor:pointer;font:inherit;color:inherit}
+.afl button:hover{background:var(--bg)}
+.afl button[disabled]{cursor:default}
+.afl button[disabled]:hover{background:none}
+.afl .st{grid-row:1/3;align-self:start;margin-top:2px;font-size:11px;font-weight:800;color:#fff;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.afl b{font-size:14.5px}
+.afl span.tx{font-size:13px;line-height:1.4;color:var(--ink)}
+.afl small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.afl small a{color:var(--river);font-weight:600}
+.afect .res{margin:10px 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}
+.st-afectado{background:#8e1220}.st-lluvia{background:#6d4bb0}.st-riesgo{background:#b45309}
+.zl small.rep b{font-weight:800}
+.prep .mm{display:block;margin-top:4px;font-size:12px;color:#7a4f0c}
 </style>
   <div class="blk">
    <div class="alerta" id="aviso" hidden></div>
@@ -94,6 +111,7 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
    <p class="note" id="stale"></p>
    <a class="histbtn" href="#historia" id="histbtn"><span>¿Qué tan grande es esta crecida?</span><b id="histmini">Ver récords</b></a>
   </div>
+  <div class="blk afect" id="afect" hidden></div>
 <style>
 .ctl{display:flex;gap:10px;align-items:center}
 .ctl output{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;min-width:4.4ch}
@@ -124,7 +142,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
    <div class="ctl"><output id="out">–</output><input type="range" id="lv" min="300" max="1100" step="1" aria-label="Altura simulada en metros"></div>
    <div class="pre" id="pre"></div>
    <button id="play">▶ Ver subir el río de 5 a 11 m</button>
-   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span><span><i style="background:#2f8f5b"></i>Sin exposición al río</span><span><i style="background:#785aaa"></i>Terreno bajo: puede anegarse por lluvia o riachos</span></div>
+   <div class="leg"><span><i style="background:var(--dark)"></i>Bajo el agua estimada</span><span><i style="background:var(--hi)"></i>Alta</span><span><i style="background:var(--mid)"></i>Media</span><span><i style="background:var(--low)"></i>Baja</span><span><i style="background:#2f6aa3"></i>Protegido por defensas</span><span><i style="background:#2f8f5b"></i>Sin exposición al río</span><span><i style="background:#785aaa"></i>Terreno bajo: puede anegarse por lluvia o riachos</span><span><i style="background:none;border:2.5px dashed #8e1220;box-sizing:border-box"></i>Afectación informada</span></div>
    <label class="sw"><input type="checkbox" id="deft" checked><span></span>Considerar las defensas de la ciudad</label>
    <p class="swn" id="defn">Dentro del anillo de defensas (línea azul punteada) el río no entra mientras las defensas resistan. Desactivá esta opción para ver qué pasaría si fallaran.</p>
    <label class="sw"><input type="checkbox" id="pyt"><span></span>Mostrar Paraguay (aproximado)</label>
@@ -203,21 +221,17 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
     <h3 class="hh">Algunas de las mayores crecidas</h3>
     <div id="hrows"></div>
     <h3 class="hh">El mismo día, en otros años</h3>
-    <div class="same">
-     <div><span>14 dic 1982</span><strong>7,10 m</strong><em>Llegó a 9,22 m cinco meses después (mayo de 1983).</em></div>
-     <div><span>14 dic 2015</span><strong>7,31 m</strong><em>Llegó a 8,30 m dieciocho días después (1 de enero de 2016).</em></div>
-     <div class="hoy"><span>14 dic 2026</span><strong id="sameHoy">7,20 m</strong><em id="sameTxt">Dato oficial más reciente.</em></div>
-    </div>
+    <div class="same" id="same"></div>
     <h3 class="hh">Claves para entender</h3>
     <ul class="keys">
-     <li><b>Subió muy rápido:</b> el río aumentó casi 5 metros en 20 días, de 2,42 m el 21 de noviembre a 7,20 m el 14 de diciembre.</li>
+     <li id="kRise"><b>Subió muy rápido:</b> el río aumentó casi 5 metros en 20 días.</li>
      <li><b>Llegó temprano en el año:</b> la mayoría de las grandes crecidas tuvieron su pico entre mayo y julio. En 1982 y en 2015 el río ya estaba alto en diciembre, como ahora, y siguió subiendo durante semanas.</li>
      <li><b>Es un nivel poco frecuente:</b> según los valores de referencia del INA, el río supera los 6,89 m apenas el 5% del tiempo.</li>
-     <li><b>Qué esperan los técnicos:</b> en Paraguay advierten que, si sigue el ritmo actual, en enero podría acercarse a los niveles de 1982-1983.</li>
+     <li><b>Qué esperan los técnicos:</b> el INA prevé que en Puerto Pilcomayo el río siga subiendo hasta cerca de 7,80 m hacia el 20 de diciembre (pronóstico del 15/12). En Paraguay advierten que, si sigue el ritmo actual, en enero podría acercarse a los niveles de 1982-1983.</li>
      <li><b>Una diferencia con 1983:</b> el sistema de defensas de la ciudad se levantó a partir de aquella crecida.</li>
     </ul>
     <p class="hnote">Estas comparaciones ayudan a dimensionar la crecida, pero no son un pronóstico: cada año depende de las lluvias en toda la cuenca.</p>
-    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <a href="https://snih.hidricosargentina.gob.ar/">Sistema Nacional de Información Hídrica</a> (Nación), 14/12 16 h, dato sin validar · suba de 20 días: intendente de Clorinda en la <a href="https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/">Agencia de Noticias Formosa</a>, 14/12/2026 · proyección: <a href="https://www.abc.com.py/clima/2026/12/11/rio-paraguay-supera-el-nivel-de-alerta-y-podria-alcanzar-niveles-historicos-en-enero/">ANNP (Paraguay) en ABC Color</a>, 11/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
+    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <span id="hsrc">ver el dato oficial arriba</span> · pronóstico del INA: citado por Cruz Roja en <a href="https://reliefweb.int/report/argentina/arg-inundacion-12-2026-clorinda-formosa-crecida-del-rio-paraguay-y-temporales-2026-12-15">ReliefWeb</a>, 15/12/2026 · proyección en Paraguay: <a href="https://www.abc.com.py/clima/2026/12/11/rio-paraguay-supera-el-nivel-de-alerta-y-podria-alcanzar-niveles-historicos-en-enero/">ANNP (Paraguay) en ABC Color</a>, 11/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
    </div>
   </details>
   <details class="card" id="defensas">
@@ -317,19 +331,16 @@ const band=(b,h)=>{const d=b-h*10;return d<=10?0:d<=25?1:d<=40?2:3};
 Z.push({n:'Riacho Negro',la:-25.42322,lo:-57.79145,b:126});
 const SEC=[
  ['Norte · zona del riacho Porteño','Barrios bajos junto al riacho Porteño, fuera del anillo urbano. Hoy es una de las zonas con más riesgo según el Municipio. El mapa puede mostrar menos riesgo del real acá, porque no incluye el riacho Porteño ni la lluvia: guiate por lo informado.'],
- ['Oeste de la Ruta 11','Tierras más altas y urbanización más nueva.'],
+ ['Oeste de la Ruta 11','Fuera del anillo de defensas, en general sobre terreno más alto. Hay sectores bajos que se anegan con la lluvia.'],
  ['Casco urbano','Centro y barrios dentro del anillo de defensas. El río no entra mientras las defensas resistan; el riesgo es la lluvia acumulada si el bombeo no alcanza.'],
  ['Sur · Ruta A011 y Puerto Pilcomayo','Fuera del anillo de defensas, sobre la ribera del río Paraguay. Es la zona más baja y la primera afectada.'],
  ['Zona rural · Riacho Negro','Localidad sobre la Ruta 11, al sur de Clorinda. El mapa calcula solo el río Paraguay: el riacho Negro y la lluvia pueden anegar sectores que el mapa no muestra.']];
 const SECN={'Porteño Norte':0,'El Porteñito':0,'Guadalupe':0,'Porteño Sur':0,'San Miguel':1,'Don Antonio Montoya':1,'Villa 49':1,'300 Viviendas':1,'1º de Mayo':1,'Soldado José Coronel':3,'Garcete Cué':3,'ACA':3,'Acceso a Puerto Pilcomayo':3,'Puerto Pilcomayo':3,'Riacho Negro':4};
-const REP={
- 'Porteño Norte':'Entre los barrios más expuestos (La Nación, 14/12).',
- 'Porteño Sur':'El agua avanzó hasta cerca de una de las avenidas principales (El Litoral, 14/12).',
- 'Guadalupe':'El Municipio prevé evacuar 150 familias según cómo siga el río (14/12).',
- 'El Porteñito':'El Municipio prevé evacuar 53 familias según cómo siga el río (14/12).',
- '25 de Mayo':'Anegamientos por lluvia: con las compuertas cerradas, el agua sale solo por bombeo (Municipio, 14/12).',
- 'Acceso a Puerto Pilcomayo':'Casi 600 familias evacuadas entre el km 4 y el 11 (Municipio, 14/12).',
- 'Puerto Pilcomayo':'Uno de los primeros sectores afectados por la crecida (Gobierno de Formosa, dic.).'};
+let INF=null;
+const ELAB={afectado:'Afectado',lluvia:'Anegado por lluvia',riesgo:'En riesgo'};
+const ECOL={afectado:'#8e1220',lluvia:'#6d4bb0',riesgo:'#b45309'};
+const repOf=n=>INF&&INF.barrios&&INF.barrios[n]||null;
+const repTxt=r=>'<b>'+ELAB[r.e]+':</b> '+r.t+' <span>('+r.s+', '+r.f+')</span>';
 Z.forEach(z=>{z.s=SECN[z.n]??2});
 const W0=-57.765,E0=-57.632,N0=-25.243,S0=-25.385,GW=560,GH=658;
 const W2=-57.841475,S2=-25.458373860182373,GW2=882,GH2=340;
@@ -385,7 +396,9 @@ L.polygon([[[-60,-75],[-60,-40],[10,-40],[10,-75]],CALC],{stroke:false,fillColor
 L.polygon(CALC,{color:'#5b6670',weight:1.5,dashArray:'4 4',fill:false,interactive:false}).addTo(map);
 L.marker([S2,(W2+E0)/2],{interactive:false,icon:L.divIcon({className:'outlab',html:'<span>Fuera de esta zona el mapa no calcula la exposición. Sin color no significa sin riesgo.</span>',iconSize:[250,40],iconAnchor:[125,-6]})}).addTo(map);
 const ringLine=L.polygon(RING,{color:'#2f6aa3',weight:2.5,dashArray:'7 5',fill:false,interactive:true}).bindTooltip('Anillo de defensas (trazado aproximado)',{sticky:true}).addTo(map);
-const zoomCls=()=>{const f=map.getZoom()<14;map.getContainer().classList.toggle('far',f);dots.forEach(d=>d.setRadius(f?6:9))};map.on('zoomend',zoomCls);zoomCls();
+const rings=[];
+function updRings(){const f=map.getZoom()<14;Z.forEach((z,i)=>{const r=repOf(z.n);if(r&&!rings[i])rings[i]=L.circleMarker([z.la,z.lo],{radius:15,weight:2.5,color:ECOL[r.e],fill:false,dashArray:'4 3',interactive:false}).addTo(map);if(rings[i]){if(r)rings[i].setStyle({color:ECOL[r.e]});rings[i].setRadius(f?10:15)}})}
+const zoomCls=()=>{const f=map.getZoom()<14;map.getContainer().classList.toggle('far',f);dots.forEach(d=>d.setRadius(f?6:9));updRings()};map.on('zoomend',zoomCls);zoomCls();
 
 const zin=Z.map(z=>inRing(z.la,z.lo));
 const zb=i=>{const r=band(Z[i].b,H);return useDef&&zin[i]&&r<3?4:r};
@@ -437,7 +450,7 @@ map.on('click',e=>{
 });
 function pick(i,fly=true){
  const z=Z[i],c=zb(i),raw=band(z.b,H),enter=Math.max(0,(z.b-10)/10);
- const html='<b>'+z.n+'</b><br><small>'+SEC[z.s][0]+'</small><br>'+tag(c)+'<br>'+(c===4?PROT+'<br><small>Sin defensas, con '+fmt(H)+' m tendría exposición '+(raw===3?'nula':CAT[raw][0].toLowerCase())+' (alta desde '+fmt(enter)+' m).</small>':'Con '+fmt(H)+' m. Pasa a alta desde <b>'+fmt(enter)+' m</b>.')+(REP[z.n]?'<div class="prep"><b>Informado:</b> '+REP[z.n]+'</div>':'')+(z.p?'<br><small>Línea punteada: sector registrado en el ReNaBaP (puede no abarcar todo el barrio).</small>':'');
+ const html='<b>'+z.n+'</b><br><small>'+SEC[z.s][0]+'</small><br>'+tag(c)+'<br>'+(c===4?PROT+'<br><small>Sin defensas, con '+fmt(H)+' m tendría exposición '+(raw===3?'nula':CAT[raw][0].toLowerCase())+' (alta desde '+fmt(enter)+' m).</small>':'Con '+fmt(H)+' m. Pasa a alta desde <b>'+fmt(enter)+' m</b>.')+(repOf(z.n)?'<div class="prep">'+repTxt(repOf(z.n))+(repOf(z.n).e==='afectado'&&c!==0?'<span class="mm">El mapa estima menos riesgo que lo informado. Guiate por lo informado: el terreno puede ser más bajo de lo que muestra el mapa, o el agua llega por el riacho o la lluvia.</span>':repOf(z.n).e==='lluvia'?'<span class="mm">El mapa no calcula la lluvia: este anegamiento no se ve en los colores.</span>':'')+'</div>':'')+(z.p?'<br><small>Línea punteada: sector registrado en el ReNaBaP (puede no abarcar todo el barrio).</small>':'');
  if(fly){const pt=map.project([z.la,z.lo],16).subtract([0,map.getSize().y*.22]);map.flyTo(map.unproject(pt,16),16,{duration:.6})}
  L.popup({autoPanPaddingTopLeft:[60,120],autoPanPaddingBottomRight:[20,20],maxWidth:290}).setLatLng([z.la,z.lo]).setContent(html).openOn(map);
 }
@@ -447,13 +460,13 @@ function render(){
  $('out').textContent=fmt(H)+' m';
  for(const b of $('pre').children)b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-H)<.001);
  const n=[0,0,0,0];
- Z.forEach((z,i)=>{const c=zb(i);const te=dots[i].getTooltip()&&dots[i].getTooltip().getElement();if(te)te.classList.toggle('risk',c<3);n[Math.min(c,3)]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
+ Z.forEach((z,i)=>{const c=zb(i);const te=dots[i].getTooltip()&&dots[i].getTooltip().getElement();if(te)te.classList.toggle('risk',c<3||!!repOf(z.n));n[Math.min(c,3)]++;dots[i].setStyle({fillColor:CAT[c][1]});if(polys[i])polys[i].setStyle({color:CAT[c][1],fillColor:CAT[c][1]})});
  ZP.forEach((z,i)=>pyDots[i].setStyle({color:CAT[band(z.b,H)][1]}));
  const open=[...document.querySelectorAll('.sec')].map(d=>d.open);
  $('secs').innerHTML=SEC.map(([t,s],k)=>{
   const list=Z.map((z,i)=>({z,i})).filter(o=>o.z.s===k).sort((a,b)=>a.z.b-b.z.b);
-  const hi=list.filter(o=>zb(o.i)===0).length;
-  return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(hi?CAT[0][1]:CAT[3][1])+'">'+hi+' en alta</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10)/10))+' m</small>'+(REP[z.n]?'<small class="rep">Informado: '+REP[z.n]+'</small>':'')+'</span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
+  const hi=list.filter(o=>zb(o.i)===0).length,af=list.filter(o=>repOf(o.z.n)&&repOf(o.z.n).e==='afectado').length;
+  return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(af?'#8e1220':hi?CAT[0][1]:CAT[3][1])+'">'+(af?af+(af>1?' afectados':' afectado'):hi+' en alta')+'</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10)/10))+' m</small>'+(repOf(z.n)?'<small class="rep">'+repTxt(repOf(z.n))+'</small>':'')+'</span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
  const now=(J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'&&J0.aviso.estimado)||(D&&D.h)||0,sm=$('sim');
  if(!now)sm.hidden=true;else if(H>9.22){sm.hidden=false;sm.className='hi';sm.innerHTML='<b>Escenario hipotético: '+fmt(H)+' m</b>El río nunca llegó a esta altura (récord: 9,22 m en 1983). Hoy está en '+fmt(now)+' m.'}
  else if(H>now+.04){sm.hidden=false;sm.className='';sm.innerHTML='<b>Simulación: '+fmt(H)+' m</b>No es la situación actual. Hoy el río está en '+fmt(now)+' m.'}
@@ -463,6 +476,15 @@ function render(){
 }
 let frame;
 $('secs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){pick(+b.dataset.i);if(innerWidth<900)$('map').scrollIntoView({behavior:'smooth'})}});
+function renderAfect(){
+ const el=$('afect');if(!INF){el.hidden=true;return}
+ const ord={afectado:0,lluvia:1,riesgo:2};
+ const items=Object.entries(INF.barrios||{}).map(([n,r])=>({n,r,i:Z.findIndex(z=>z.n===n)})).concat((INF.otros||[]).map(r=>({n:r.n,r,i:-1})));
+ items.sort((a,b)=>ord[a.r.e]-ord[b.r.e]||(a.i<0)-(b.i<0));
+ el.innerHTML='<h2>Barrios con afectación informada</h2><p class="sub">Según el Municipio, Cruz Roja y la prensa, al '+INF.al+'. Tocá un barrio para verlo en el mapa. No es una lista oficial completa.</p><ul class="afl">'+items.map(o=>'<li><button '+(o.i<0?'disabled':'data-i="'+o.i+'"')+'><span class="st st-'+o.r.e+'">'+ELAB[o.r.e]+'</span><b>'+o.n+'</b><span class="tx">'+o.r.t+'<small>'+(o.r.u?'<a href="'+o.r.u+'" target="_blank" rel="noopener">'+o.r.s+'</a>':o.r.s)+' · '+o.r.f+(o.i<0?' · sin ubicación precisa en el mapa':'')+'</small></span></button></li>').join('')+'</ul>'+(INF.resumen?'<p class="res">'+INF.resumen+'</p>':'');
+ el.hidden=false;
+ el.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',e=>{if(e.target.closest('a'))return;const i=+b.dataset.i;if(window.matchMedia('(max-width:900px)').matches)window.scrollTo({top:0,behavior:'smooth'});pick(i)}));
+}
 function set(v){H=Math.round(v*100)/100;$('lv').value=Math.round(H*100);render()}
 $('lv').addEventListener('input',e=>set(+e.target.value/100));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.v)});
@@ -490,7 +512,7 @@ function spark(S){
 }
 
 let J0=null;
-fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J=>{J0=J;
+fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J=>{J0=J;INF=J.informes||null;renderAfect();updRings();
  D=J.actual;setTimeout(fresh,0);const st=D.h>=D.evac?'Evacuación':D.h>=D.alert?'Alerta':'Normal';
  $('hH').textContent=fmt(D.h)+' m';$('hS').textContent=st;$('hS').style.background=D.h>=D.evac?'#d92f3a':D.h>=D.alert?'#f07a1a':'#2f8f5b';$('hD').textContent='medición '+dt(D.at);
  $('big').innerHTML=fmt(D.h)+'<small> m</small>';
@@ -506,7 +528,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pts=(A.puntos||[A.texto]).map(t=>'<li>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</li>').join('');
   av.innerHTML='<b class="t">'+esc(A.titulo)+'</b><ul>'+pts+'</ul><span class="fu">Fuente: '+(A.url?'<a target="_blank" rel="noopener" href="'+esc(A.url)+'">'+esc(A.fuente)+'</a>':esc(A.fuente))+'</span>';
-  $('trend').textContent='Sin medición: escala superada';if(A.estimado){const OF=A.etiqueta||'Oficial';ini=A.estimado;pres.splice(1,0,[OF+' · '+fmt(A.estimado),A.estimado]);pres[0][0]='INA · '+fmt(D.h);$('hS').textContent=OF+' · '+(A.corto||'Municipio');$('hS').style.background=A.etiqueta?'#9a6400':'#1f7a4d';const mm=/^(\d\d)\/(\d\d)/.exec(A.cuando||'');if(mm){$('sameHoy').previousElementSibling.textContent=(+mm[1])+' dic 2026'}$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.cuando||A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi"'+(A.etiqueta?' style="background:#fbefd6;color:#7a4f00"':'')+'>'+(A.etiqueta?A.etiqueta:'Dato oficial')+'</span><br><span class="exp">Informado por '+(A.quien||'el Municipio de Clorinda')+' · '+(A.cuando||A.fuente.replace(/^.*?, /,''))+(A.nota?'<br>'+A.nota:'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=true;}}
+  $('trend').textContent='Sin medición: escala superada';if(A.estimado){const OF=A.etiqueta||'Oficial';ini=A.estimado;pres.splice(1,0,[OF+' · '+fmt(A.estimado),A.estimado]);pres[0][0]='INA · '+fmt(D.h);$('hS').textContent=OF+' · '+(A.corto||'Municipio');$('hS').style.background=A.etiqueta?'#9a6400':'#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.cuando||A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi"'+(A.etiqueta?' style="background:#fbefd6;color:#7a4f00"':'')+'>'+(A.etiqueta?A.etiqueta:'Dato oficial')+'</span><br><span class="exp">Informado por '+(A.quien||'el Municipio de Clorinda')+' · '+(A.cuando||A.fuente.replace(/^.*?, /,''))+(A.nota?'<br>'+A.nota:'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=true;}}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
  spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura oficial informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
@@ -520,6 +542,16 @@ function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=
  $('ftxt').textContent='Sitio actualizado '+txt;const f=$('fresh');f.classList.toggle('old',m>=240&&m<720);f.classList.toggle('stale',m>=720);
  f.title='Este sitio revisó las fuentes oficiales por última vez el '+dt(J0.actualizado)+'. La medición del río es otra cosa: es la fecha que publica Prefectura o el INA.'}
 setInterval(fresh,30000);
+const SAMEH={13:[7.13,7.26],14:[7.10,7.31],15:[7.09,7.37],16:[7.08,7.45],17:[7.10,7.55]};
+function dayNow(){const A=J0&&J0.aviso,m=A&&J0.pilcomayo_estado==='S/E'&&/^(\d\d)\/12/.exec(A.cuando||'');if(m)return +m[1];if(D){const t=new Date(D.at);if(t.getMonth()===11)return t.getDate()}return 14}
+function sameDay(hoy){
+ const dd=dayNow(),ks=Object.keys(SAMEH).map(Number),k=ks.reduce((a,b)=>Math.abs(b-dd)<Math.abs(a-dd)?b:a),[v82,v15]=SAMEH[k];
+ const d15=Math.round((Date.UTC(2016,0,1)-Date.UTC(2015,11,k))/864e5),cmp=(x,y)=>fmt(Math.abs(x-y))+' m '+(x>=y?'más':'menos');
+ $('same').innerHTML='<div><span>'+k+' dic 1982</span><strong>'+fmt(v82)+' m</strong><em>Llegó a 9,22 m cinco meses después (mayo de 1983).</em></div>'
+  +'<div><span>'+k+' dic 2015</span><strong>'+fmt(v15)+' m</strong><em>Llegó a 8,30 m '+d15+' días después (1 de enero de 2016).</em></div>'
+  +'<div class="hoy"><span>'+dd+' dic 2026</span><strong>'+fmt(hoy)+' m</strong><em>'+(k===dd?'Hoy el río está '+cmp(hoy,v15)+' que el mismo día de 2015 y '+cmp(hoy,v82)+' que en 1982.':'Dato oficial más reciente.')+'</em></div>';
+}
+function riseKey(hoy){const dd=dayNow(),el=$('kRise');if(el)el.innerHTML='<b>Subió muy rápido:</b> el río aumentó '+fmt(hoy-2.42)+' m en '+(9+dd)+' días, de 2,42 m el 21 de noviembre a '+fmt(hoy)+' m el '+dd+' de diciembre.'}
 function hist(hoy,lab){
  const rows=[['Hoy',hoy,lab,1]].concat(REC.map(([y,v,d],i)=>[y,v,d,0,i===0]));
  const mx=10;
@@ -527,7 +559,7 @@ function hist(hoy,lab){
  const g=REC[0][1]-hoy,beat=REC.filter(r=>r[1]<hoy).map(r=>r[0]);
  $('hgapN').textContent=fmt(Math.abs(g))+' m';
  $('hgapT').textContent=(g>0?'por debajo del récord de 1983 (9,22 m)':'por encima del récord de 1983 (9,22 m)')+', tomando '+lab+'.'+(beat.length?' Ya superó el pico de '+beat.join(' y ')+'.':' Todavía no superó ninguno de los picos de la lista.');
- $('sameHoy').textContent=fmt(hoy)+' m';
+ sameDay(hoy);riseKey(hoy);const A=J0&&J0.aviso;if(A&&J0.pilcomayo_estado==='S/E'&&A.fuente)$('hsrc').textContent=A.fuente;
  $('histmini').textContent='A '+fmt(Math.max(0,g))+' m del récord';
 }
 const pumpLayer=L.layerGroup();
@@ -537,7 +569,7 @@ PUMPS.filter(p=>p.u).forEach(p=>{
 });
 $('plist').innerHTML=PUMPS.map(p=>'<li><span>'+p.n+'</span><em>'+(p.u?'en el mapa (aprox.)':'sin ubicación publicada')+'</em></li>').join('');
 const PB=L.control({position:'topright'});PB.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='pumpb';b.type='button';b.setAttribute('aria-pressed','false');b.textContent='Bombas';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on){pumpLayer.addTo(map);$('defensas').open=true}else map.removeLayer(pumpLayer)};return b};PB.addTo(map);
-$('news').innerHTML=NEWS.map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' '+(n.u?'<a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a>':'<span class="fu">Fuente: '+n.s+'</span>')+'</li>').join('');
+$('news').innerHTML=NEWS.slice().sort((a,b)=>{const k=n=>{const m=/^(\d\d)\/(\d\d)/.exec(n.f);return m?+m[2]*100+ +m[1]:0};return k(b)-k(a)}).map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' '+(n.u?'<a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a>':'<span class="fu">Fuente: '+n.s+'</span>')+'</li>').join('');
 function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?fmt(J0.aviso.estimado)+' m ('+(J0.aviso.etiqueta?'según '+J0.aviso.quien:'dato oficial '+('de '+(J0.aviso.quien||'el Municipio de Clorinda')).replace(/^de el /,'del '))+', '+(J0.aviso.cuando||J0.aviso.fuente.replace(/^.*?, /,'').slice(0,5))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
 $('share').addEventListener('click',async()=>{const url='https://rioclorinda.github.io',t=shareTxt();
  if(navigator.share){try{await navigator.share({title:'Río Paraguay en Clorinda',text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
