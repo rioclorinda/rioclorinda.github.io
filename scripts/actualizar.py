@@ -1,8 +1,10 @@
 """Actualiza data/nivel.json con la altura del río Paraguay en Puerto Pilcomayo.
 
-Fuentes (en este orden):
+Fuentes:
   1. Prefectura Naval Argentina: tabla general e historial de 7 días (lecturas cada 3 h).
-  2. INA, serie 55: lectura diaria de las 00:00 h, de respaldo.
+  2. INA, serie 55: lectura diaria de la escala de Prefectura, de respaldo.
+  3. Sistema Nacional de Información Hídrica (SNIH, Nación): estación automática 12606
+     "Puerto Pilcomayo", lecturas cada 4 h. Es dato crudo del sensor, sin validar.
 Solo usa la biblioteca estándar de Python.
 """
 import datetime as dt
@@ -17,6 +19,8 @@ ARCHIVO = RAIZ / "data" / "nivel.json"
 PNA = "https://contenidosweb.prefecturanaval.gob.ar/alturas/"
 PNA_HIST = PNA + "?page=historico&tiempo=7&id=490"
 INA = "https://alerta.ina.gob.ar/a5/obs/puntual/series/55/observaciones"
+SNIH = "https://snih.hidricosargentina.gob.ar/MuestraDatos.aspx/"
+SNIH_ESTACION, SNIH_ALTURA = "12606", "1"
 AR = dt.timezone(dt.timedelta(hours=-3))
 MESES = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 MESES.update({"ENE": 1, "ABR": 4, "AGO": 8, "DIC": 12})
@@ -91,6 +95,44 @@ def ina():
     return obs
 
 
+def snih():
+    """Últimos 7 días de la estación automática de Puerto Pilcomayo (SNIH)."""
+    hoy = dt.datetime.now(AR).date()
+    cuerpo = json.dumps({"fechaDesde": str(hoy - dt.timedelta(days=7)), "fechaHasta": str(hoy),
+                         "estacion": SNIH_ESTACION, "codigo": SNIH_ALTURA}).encode()
+    req = urllib.request.Request(SNIH + "LeerUltimosRegistros", data=cuerpo, method="POST",
+                                 headers={"Content-Type": "application/json; charset=utf-8",
+                                          "User-Agent": "rio-clorinda/1.0 (+https://rioclorinda.github.io)"})
+    import signal
+
+    def cortar(*_):
+        raise TimeoutError("SNIH sin respuesta en 45 s")
+
+    signal.signal(signal.SIGALRM, cortar)
+    signal.alarm(45)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))["d"]
+    finally:
+        signal.alarm(0)
+    obs = []
+    for b in d.get("Mediciones") or []:
+        ms = int(re.search(r"-?\d+", b["FechaHora"]).group())
+        t = dt.datetime.fromtimestamp(ms / 1000, AR).strftime("%Y-%m-%dT%H:%M")
+        for m in b.get("Mediciones") or []:
+            v = m.get("Valor")
+            if str(m.get("Codigo")) == SNIH_ALTURA and v is not None and 0 < float(v) < 12:
+                obs.append([t, round(float(v), 2)])
+    obs.sort()
+    # Descarta saltos imposibles (más de 50 cm entre lecturas seguidas): error del sensor
+    limpio = []
+    for t, h in obs:
+        if limpio and abs(h - limpio[-1][1]) > 0.5:
+            continue
+        limpio.append([t, h])
+    return limpio
+
+
 def main():
     datos = json.loads(ARCHIVO.read_text(encoding="utf-8"))
     serie = {t: h for t, h in datos["serie"]}
@@ -132,14 +174,23 @@ def main():
     except Exception as e:
         avisos.append(f"INA: {e}")
 
+    try:
+        s = snih()
+        if s:
+            datos["snih"] = {"serie": s, "at": s[-1][0], "h": s[-1][1], "estacion": SNIH_ESTACION,
+                             "fuente": "Sistema Nacional de Información Hídrica (Nación), estación automática Puerto Pilcomayo. Dato sin validar."}
+    except Exception as e:
+        avisos.append(f"SNIH: {e}")
+
     lista = sorted(serie.items())
     ult, ant = lista[-1], lista[-2]
     datos["actual"].update({"h": ult[1], "at": ult[0], "prev": ant[1], "before": ant[0]})
     datos["serie"] = [[t, h] for t, h in lista]
     datos["actualizado"] = dt.datetime.now(AR).strftime("%Y-%m-%dT%H:%M")
-    datos["fuente"] = "Prefectura Naval Argentina e INA"
+    datos["fuente"] = "Prefectura Naval Argentina, INA y Sistema Nacional de Información Hídrica"
     ARCHIVO.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("Último dato:", ult, "· estado PNA:", datos.get("pilcomayo_estado"))
+    print("Último dato:", ult, "· estado PNA:", datos.get("pilcomayo_estado"),
+          "· SNIH:", (datos.get("snih") or {}).get("at"), (datos.get("snih") or {}).get("h"))
     for a in avisos:
         print("Aviso:", a)
 
