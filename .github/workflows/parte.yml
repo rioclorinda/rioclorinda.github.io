@@ -1,0 +1,59 @@
+name: Cargar parte de Prefectura
+
+# Se activa cuando el dueño o un miembro de la organización crea un issue con el parte,
+# por ejemplo con el título: PILC. 7.82 C. 9 h
+# Issues de cualquier otra persona se ignoran.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: cargar-parte
+  cancel-in-progress: false
+
+jobs:
+  parte:
+    if: contains(fromJSON('["OWNER","MEMBER"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Bajar el repositorio
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 5 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sitio
+      - name: Leer el parte
+        working-directory: sitio
+        env:
+          TITULO: ${{ github.event.issue.title }}
+          CUERPO: ${{ github.event.issue.body }}
+          CREADO: ${{ github.event.issue.created_at }}
+        run: python3 scripts/parte.py
+      - name: Publicar
+        working-directory: sitio
+        run: |
+          if git diff --quiet data/nivel.json; then
+            echo "Sin cambios"
+            touch publicado.ok
+          else
+            git config user.name "actualizador"
+            git config user.email "actualizador@users.noreply.github.com"
+            git add data/nivel.json
+            git commit -m "Parte de Prefectura cargado"
+            for i in 1 2 3; do
+              if git pull --rebase -q && git push -q; then touch publicado.ok; break; fi
+              sleep 5
+            done
+          fi
+      - name: Responder y cerrar
+        if: always()
+        working-directory: sitio
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUM: ${{ github.event.issue.number }}
+        run: python3 scripts/responder.py

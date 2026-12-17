@@ -2,7 +2,7 @@ name: Actualizar altura del río
 
 on:
   schedule:
-    - cron: "23 */3 * * *"   # cada 3 horas (hora UTC)
+    - cron: "17,47 * * * *"   # cada 30 minutos (GitHub puede demorarlo)
   workflow_dispatch:          # botón "Run workflow" para correrlo a mano
 
 permissions:
@@ -37,5 +37,5 @@ jobs:
             git config user.email "actualizador@users.noreply.github.com"
             git add data/nivel.json
             git commit -m "Altura del río: $(date -u +'%Y-%m-%d %H:%M') UTC"
-            git push
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi

@@ -305,7 +305,7 @@ const PUMPS=[
  {n:'Ladrillerías',la:-25.2560,lo:-57.7330,d:'Zona de las ladrillerías de El Porteño.',u:1},
  {n:'Bolsón Grande'},{n:'Riacho Negro'},{n:'Guarapo'},{n:'Loyola'},{n:'Santiago del Estero'},{n:'Sarmiento'},{n:'Caniza'}];
 const NEWS=[
- {f:'16/12',p:'ar',w:'Prefectura Naval Argentina',t:'Volvió a medir en Puerto Pilcomayo después de estar sin escala desde el sábado: 7,65 m (15/12, 18 h), 7,67 m (21 h) y 7,76 m el 16/12 a las 9 h. El río continúa en ascenso.',u:'',s:'Clorinda al Día y partes de Prefectura'},
+ {f:'15/12',p:'ar',w:'Prefectura Naval Argentina',t:'Volvió a informar la altura en Puerto Pilcomayo después de estar sin escala desde el sábado 12. Sus partes se muestran arriba, en la altura del río.',u:'https://clorindaaldia.com/2026/12/15/el-rio-paraguay-en-pilcomayo-se-encuentra-en-7-65-mts-en-reporte-de-las-18-hs-del-martes/',s:'Clorinda al Día'},
  {f:'15/12',p:'ar',w:'Municipio de Clorinda',t:'Se declaró la emergencia hídrica (Decreto 2537). En 48 horas llovieron más de 170 mm. El agua potable volvió cerca del mediodía, con un generador en la planta potabilizadora.',u:'https://www.infobae.com/sociedad/2026/12/15/formosa-las-inundaciones-avanzan-sobre-clorinda-y-hay-evacuados-danos-materiales-y-problemas-de-suministro/',s:'Infobae'},
  {f:'14/12',p:'ar',w:'Municipio de Clorinda',t:'El río llegó a 7,20 m. Casi 600 familias dejaron sus casas entre el kilómetro 4 y el 11, y otras 100 están fuera del anillo de defensa. Se prevé evacuar 150 familias de Guadalupe y 53 de Porteñito según cómo siga el río.',u:'https://agenfor.com.ar/2026/12/se-intensifica-la-asistencia-a-las-familias-afectadas-por-la-crecida-del-rio-paraguay-en-clorinda/',s:'Agenfor'},
  {f:'14/12',p:'ar',w:'Gobierno de Formosa',t:'Vialidad Provincial y el Municipio repararon una erosión en la defensa del barrio Bolsón Grande. Sigue el operativo de asistencia social, sanitaria y de seguridad.',u:'https://neahoy.com/2026/12/14/clorinda-repararon-un-tramo-de-la-defensa-y-continuan-los-trabajos-ante-la-crecida-del-rio-paraguay/',s:'NEA Hoy'},
@@ -467,7 +467,7 @@ function render(){
   const list=Z.map((z,i)=>({z,i})).filter(o=>o.z.s===k).sort((a,b)=>a.z.b-b.z.b);
   const hi=list.filter(o=>zb(o.i)===0).length,af=list.filter(o=>repOf(o.z.n)&&repOf(o.z.n).e==='afectado').length;
   return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(af?'#8e1220':hi?CAT[0][1]:CAT[3][1])+'">'+(af?af+(af>1?' afectados':' afectado'):hi+' en alta')+'</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10)/10))+' m</small>'+(repOf(z.n)?'<small class="rep">'+repTxt(repOf(z.n))+'</small>':'')+'</span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
- const now=(J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'&&J0.aviso.estimado)||(D&&D.h)||0,sm=$('sim');
+ const now=(CUR&&CUR.h)||(D&&D.h)||0,sm=$('sim');
  if(!now)sm.hidden=true;else if(H>9.22){sm.hidden=false;sm.className='hi';sm.innerHTML='<b>Escenario hipotético: '+fmt(H)+' m</b>El río nunca llegó a esta altura (récord: 9,22 m en 1983). Hoy está en '+fmt(now)+' m.'}
  else if(H>now+.04){sm.hidden=false;sm.className='';sm.innerHTML='<b>Simulación: '+fmt(H)+' m</b>No es la situación actual. Hoy el río está en '+fmt(now)+' m.'}
  else sm.hidden=true;
@@ -498,15 +498,40 @@ $('play').addEventListener('click',()=>{
  anim=requestAnimationFrame(step);
 });
 
+let CUR=null;
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const ddmm=t=>(+t.slice(8,10))+'/'+(+t.slice(5,7));
+const hora=t=>{const hh=+t.slice(11,13),mm=t.slice(14,16);return hh+(mm!=='00'?':'+mm:'')+' h'};
+function lectura(J){
+ const D=J.actual,A=J.aviso||{},ps=(A.partes||[]).slice().sort((a,b)=>a.at<b.at?-1:1),P=ps[ps.length-1]||null;
+ if(J.pilcomayo_estado!=='S/E')return{k:'pna',h:D.h,at:D.at};
+ if(P&&!(D.at.slice(0,10)>P.at.slice(0,10)))return{k:'parte',h:P.h,at:P.at,t:P.t||'',prev:ps[ps.length-2]||null,s:P.s||'Prefectura'};
+ return{k:'ina',h:D.h,at:D.at,prev:{h:D.prev,at:D.before}};
+}
+const cuando=c=>c.k==='ina'?ddmm(c.at)+' · lectura diaria':ddmm(c.at)+' · '+hora(c.at);
+const quienTxt=c=>c.k==='ina'?'Escala de Prefectura en Puerto Pilcomayo, publicada por el INA':'Informado por la Prefectura Naval Argentina en Puerto Pilcomayo';
+const fuenteTxt=c=>c.k==='ina'?'INA, serie diaria de la escala de Prefectura en Puerto Pilcomayo, '+ddmm(c.at):'Prefectura Naval Argentina (Puerto Pilcomayo), parte de las '+hora(c.at)+' del '+ddmm(c.at);
+function difTxt(c){
+ if(!c.prev||c.prev.h==null)return c.t==='C'?'En ascenso.':c.t==='B'?'En descenso.':'';
+ const d=Math.round((c.h-c.prev.h)*100),ref=c.k==='ina'?'el día anterior':'el parte anterior ('+fmt(c.prev.h)+' m, '+ddmm(c.prev.at)+' '+hora(c.prev.at)+')';
+ return d>0?'Sube '+d+' cm desde '+ref+'.':d<0?'Baja '+(-d)+' cm desde '+ref+'.':'Sin cambios desde '+ref+'.';
+}
+function primerPunto(c){
+ const dia=DIAS[new Date(c.at.slice(0,10)+'T12:00:00').getDay()];
+ if(c.k==='ina')return '**'+dia+' '+ddmm(c.at)+':** la lectura diaria de la escala de Prefectura, publicada por el INA, marca **'+fmt(c.h)+' m** en Puerto Pilcomayo. '+difTxt(c);
+ return '**'+dia+' '+ddmm(c.at)+', '+hora(c.at)+':** Prefectura informó **'+fmt(c.h)+' m** en Puerto Pilcomayo. '+difTxt(c);
+}
 function spark(S){
- const svg=$('spark'),W=svg.clientWidth||340,Hh=120,L=26,s=S.filter(([t])=>T(t)>=T(D.at)-30*864e5);
- const min=0,max=11,est=(J0&&J0.aviso&&J0.pilcomayo_estado==='S/E')?J0.aviso.estimado:null;
- const x=t=>L+(T(t)-T(s[0][0]))/(T(D.at)-T(s[0][0]))*(W-L-6),y=h=>Hh-6-(h-min)/(max-min)*(Hh-12);
+ const PS=(J0&&J0.pilcomayo_estado==='S/E'&&J0.aviso&&J0.aviso.partes)?J0.aviso.partes.map(p=>[p.at,p.h]):[];
+ S=S.concat(PS).sort((a,b)=>a[0]<b[0]?-1:1);const last=S[S.length-1];
+ const svg=$('spark'),W=svg.clientWidth||340,Hh=120,L=26,s=S.filter(([t])=>T(t)>=T(last[0])-30*864e5);
+ const min=0,max=11,est=null;
+ const x=t=>L+(T(t)-T(s[0][0]))/(T(last[0])-T(s[0][0]))*(W-L-6),y=h=>Hh-6-(h-min)/(max-min)*(Hh-12);
  let g='';
  for(const v of [0,3,6,9,11])g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#dbe4e8"/><text x="'+(L-4)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+' m</text>';
  g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(D.alert)+'" y2="'+y(D.alert)+'" stroke="#f07a1a" stroke-dasharray="3 3"/><line x1="'+L+'" x2="'+W+'" y1="'+y(D.evac)+'" y2="'+y(D.evac)+'" stroke="#d92f3a" stroke-dasharray="4 3"/>';
  const p=s.map(([t,h],i)=>(i?'L':'M')+x(t).toFixed(1)+' '+y(h).toFixed(1)).join('');
- g+='<path d="'+p+' L'+x(D.at)+' '+y(0)+' L'+L+' '+y(0)+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(D.at)+'" cy="'+y(D.h)+'" r="4" fill="#0b3a52"/>';
+ g+='<path d="'+p+' L'+x(last[0])+' '+y(0)+' L'+L+' '+y(0)+'Z" fill="#2f8fb322"/><path d="'+p+'" fill="none" stroke="#2f8fb3" stroke-width="2"/><circle cx="'+x(last[0])+'" cy="'+y(last[1])+'" r="4.5" fill="#fff" stroke="#d92f3a" stroke-width="2.5"/><text x="'+(x(last[0])-7)+'" y="'+(y(last[1])-7)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">'+fmt(last[1])+' m</text>';
  if(est)g+='<line x1="'+x(D.at)+'" x2="'+x(D.at)+'" y1="'+y(D.h)+'" y2="'+y(est)+'" stroke="#d92f3a" stroke-dasharray="2 2"/><circle cx="'+x(D.at)+'" cy="'+y(est)+'" r="4" fill="#fff" stroke="#d92f3a" stroke-width="2"/><text x="'+(x(D.at)-6)+'" y="'+(y(est)-6)+'" text-anchor="end" style="fill:#9b151d;font-weight:700">'+fmt(est)+' m · '+((J0&&J0.aviso&&J0.aviso.corto)||'Municipio')+'</text>';
  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=g;
 }
@@ -523,14 +548,23 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  const PNA='<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/" target="_blank" rel="noopener">Ver la página de Prefectura</a>';
  if(J.pilcomayo_estado==='S/E'){$('stale').className='pna';$('stale').innerHTML=(J.aviso&&J.aviso.pna)?'<b>'+J.aviso.pna.t+'</b>'+J.aviso.pna.x+' '+PNA+'.':'<b>Prefectura Naval no está publicando mediciones</b>Desde el sábado 12 de diciembre, Prefectura no informa la altura del río en Puerto Pilcomayo, porque el agua superó la escala de medición. Su último valor fue de '+fmt(D.h)+' m. Cuando vuelva a medir, este sitio lo va a mostrar automáticamente. '+PNA+'.'}
  else $('stale').innerHTML=(age>12?'La última medición de Prefectura tiene '+Math.round(age)+' horas. ':'')+PNA+'.';
-  const A=J.aviso;let ini=D.h,pres=[['Oficial · '+fmt(D.h),D.h],['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
- if(A&&J.pilcomayo_estado==='S/E'){const av=$('aviso');av.hidden=false;
-  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const pts=(A.puntos||[A.texto]).map(t=>'<li>'+esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</li>').join('');
-  av.innerHTML='<b class="t">'+esc(A.titulo)+'</b><ul>'+pts+'</ul><span class="fu">Fuente: '+(A.url?'<a target="_blank" rel="noopener" href="'+esc(A.url)+'">'+esc(A.fuente)+'</a>':esc(A.fuente))+'</span>';
-  $('trend').textContent='Sin medición: escala superada';if(A.estimado){const OF=A.etiqueta||'Oficial';ini=A.estimado;pres.splice(1,0,[OF+' · '+fmt(A.estimado),A.estimado]);pres[0][0]='INA · '+fmt(D.h);$('hS').textContent=OF+' · '+(A.corto||'Municipio');$('hS').style.background=A.etiqueta?'#9a6400':'#1f7a4d';$('hH').textContent=fmt(A.estimado)+' m';$('hD').textContent=A.cuando||A.fuente.replace(/^.*?, /,'').slice(0,5);$('big').innerHTML=fmt(A.estimado)+'<small> m</small>';$('trend').innerHTML='<span class="ofi"'+(A.etiqueta?' style="background:#fbefd6;color:#7a4f00"':'')+'>'+(A.etiqueta?A.etiqueta:'Dato oficial')+'</span><br><span class="exp">Informado por '+(A.quien||'el Municipio de Clorinda')+' · '+(A.cuando||A.fuente.replace(/^.*?, /,''))+(A.nota?'<br>'+A.nota:'')+'</span>';$('when').textContent='';const of=$('offi');of.hidden=true;}}
+  const A=J.aviso||null;CUR=lectura(J);let ini=CUR.h,pres=[['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ if(CUR.k!=='pna'){
+  const OK=CUR.k==='ina'?'INA':'Prefectura';
+  pres.unshift(['Oficial · '+fmt(CUR.h),CUR.h]);
+  if(CUR.k!=='ina'&&Math.abs(D.h-CUR.h)>.004)pres.splice(1,0,['INA '+(+D.at.slice(8,10))+'/'+(+D.at.slice(5,7))+' · '+fmt(D.h),D.h]);
+  $('hS').textContent='Oficial · '+OK;$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(CUR.h)+' m';$('hD').textContent=cuando(CUR);
+  $('big').innerHTML=fmt(CUR.h)+'<small> m</small>';
+  $('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">'+esc(quienTxt(CUR))+' · '+cuando(CUR)+(difTxt(CUR)?'<br>'+difTxt(CUR):'')+'</span>';
+  $('when').textContent='';$('offi').hidden=true;
+  if(A){const av=$('aviso');av.hidden=false;
+   const pts=[primerPunto(CUR)].concat((A.puntos||[]).map(t=>t.replace(/\{h\}/g,fmt(CUR.h)))).map(t=>'<li>'+md(t)+'</li>').join('');
+   av.innerHTML='<b class="t">'+esc(A.titulo||'Situación del río')+'</b><ul>'+pts+'</ul><span class="fu">Fuente de la altura: '+esc(fuenteTxt(CUR))+'</span>';}
+ }else pres.unshift(['Oficial · '+fmt(D.h),D.h]);
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
- spark(J.serie);set(ini);hist(A&&J.pilcomayo_estado==='S/E'&&A.estimado?A.estimado:D.h,A&&J.pilcomayo_estado==='S/E'&&A.estimado?'la altura oficial informada hoy ('+fmt(A.estimado)+' m)':'el último valor oficial');
+ spark(J.serie);set(ini);hist(CUR.h,CUR.k==='pna'?'el último valor oficial':'la altura oficial más reciente ('+fmt(CUR.h)+' m)');
 }).catch(()=>{$('stale').textContent='No se pudo cargar la altura. Mostrando simulación desde 6,86 m.';set(H)});
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);
  IN=new Uint8Array(GW*GH);for(let y=0;y<GH;y++){const la=N0+(S0-N0)*(y+.5)/GH;for(let x=0;x<GW;x++)IN[y*GW+x]=inRing(la,W0+(E0-W0)*(x+.5)/GW)?1:0}
@@ -543,7 +577,7 @@ function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=
  f.title='Este sitio revisó las fuentes oficiales por última vez el '+dt(J0.actualizado)+'. La medición del río es otra cosa: es la fecha que publica Prefectura o el INA.'}
 setInterval(fresh,30000);
 const SAMEH={13:[7.13,7.26],14:[7.10,7.31],15:[7.09,7.37],16:[7.08,7.45],17:[7.10,7.55]};
-function dayNow(){const A=J0&&J0.aviso,m=A&&J0.pilcomayo_estado==='S/E'&&/^(\d\d)\/12/.exec(A.cuando||'');if(m)return +m[1];if(D){const t=new Date(D.at);if(t.getMonth()===11)return t.getDate()}return 14}
+function dayNow(){const t=(CUR&&CUR.at)||(D&&D.at);if(t&&t.slice(5,7)==='12')return +t.slice(8,10);return 14}
 function sameDay(hoy){
  const dd=dayNow(),ks=Object.keys(SAMEH).map(Number),k=ks.reduce((a,b)=>Math.abs(b-dd)<Math.abs(a-dd)?b:a),[v82,v15]=SAMEH[k];
  const d15=Math.round((Date.UTC(2016,0,1)-Date.UTC(2015,11,k))/864e5),cmp=(x,y)=>fmt(Math.abs(x-y))+' m '+(x>=y?'más':'menos');
@@ -559,7 +593,7 @@ function hist(hoy,lab){
  const g=REC[0][1]-hoy,beat=REC.filter(r=>r[1]<hoy).map(r=>r[0]);
  $('hgapN').textContent=fmt(Math.abs(g))+' m';
  $('hgapT').textContent=(g>0?'por debajo del récord de 1983 (9,22 m)':'por encima del récord de 1983 (9,22 m)')+', tomando '+lab+'.'+(beat.length?' Ya superó el pico de '+beat.join(' y ')+'.':' Todavía no superó ninguno de los picos de la lista.');
- sameDay(hoy);riseKey(hoy);const A=J0&&J0.aviso;if(A&&J0.pilcomayo_estado==='S/E'&&A.fuente)$('hsrc').textContent=A.fuente;
+ sameDay(hoy);riseKey(hoy);if(CUR)$('hsrc').textContent=fuenteTxt(CUR);
  $('histmini').textContent='A '+fmt(Math.max(0,g))+' m del récord';
 }
 const pumpLayer=L.layerGroup();
@@ -570,7 +604,7 @@ PUMPS.filter(p=>p.u).forEach(p=>{
 $('plist').innerHTML=PUMPS.map(p=>'<li><span>'+p.n+'</span><em>'+(p.u?'en el mapa (aprox.)':'sin ubicación publicada')+'</em></li>').join('');
 const PB=L.control({position:'topright'});PB.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='pumpb';b.type='button';b.setAttribute('aria-pressed','false');b.textContent='Bombas';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on){pumpLayer.addTo(map);$('defensas').open=true}else map.removeLayer(pumpLayer)};return b};PB.addTo(map);
 $('news').innerHTML=NEWS.slice().sort((a,b)=>{const k=n=>{const m=/^(\d\d)\/(\d\d)/.exec(n.f);return m?+m[2]*100+ +m[1]:0};return k(b)-k(a)}).map(n=>'<li><div class="who"><span class="tg '+n.p+'">'+(n.p==='ar'?'Argentina':'Paraguay')+'</span><b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' '+(n.u?'<a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a>':'<span class="fu">Fuente: '+n.s+'</span>')+'</li>').join('');
-function shareTxt(){const h=J0&&J0.aviso&&J0.pilcomayo_estado==='S/E'?fmt(J0.aviso.estimado)+' m ('+(J0.aviso.etiqueta?'según '+J0.aviso.quien:'dato oficial '+('de '+(J0.aviso.quien||'el Municipio de Clorinda')).replace(/^de el /,'del '))+', '+(J0.aviso.cuando||J0.aviso.fuente.replace(/^.*?, /,'').slice(0,5))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
+function shareTxt(){const h=CUR?fmt(CUR.h)+' m (dato oficial, '+(CUR.k==='ina'?'INA, lectura diaria del '+ddmm(CUR.at):'Prefectura Naval Argentina, '+ddmm(CUR.at)+' '+hora(CUR.at))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
 $('share').addEventListener('click',async()=>{const url='https://rioclorinda.github.io',t=shareTxt();
  if(navigator.share){try{await navigator.share({title:'Río Paraguay en Clorinda',text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  const w=window.open('https://wa.me/?text='+encodeURIComponent(t+' '+url),'_blank');if(w)try{w.opener=null}catch(e){}
