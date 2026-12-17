@@ -1,0 +1,35 @@
+name: Explorar SNIH (una vez)
+
+on:
+  push:
+    paths:
+      - scripts/snih_explorar.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  explorar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Bajar el repositorio
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sitio
+      - name: Explorar
+        working-directory: sitio
+        timeout-minutes: 5
+        run: python3 scripts/snih_explorar.py | tee explorar_log.txt
+      - name: Guardar en la rama snih-explorar
+        working-directory: sitio
+        run: |
+          mv explorar_log.txt explorar/ || true
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          git checkout -b snih-explorar
+          git add explorar
+          git commit -m "Exploración SNIH" || true
+          git push -f origin snih-explorar
