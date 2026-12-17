@@ -1,0 +1,4 @@
+Último dato: ('2026-12-16T00:00', 7.73) · estado PNA: S/E · SNIH: 2026-12-17T04:00 7.91
+Aviso: Prefectura (tabla): <urlopen error timed out>
+Aviso: Prefectura (historial): <urlopen error timed out>
+SNIH 2026-12-17T04:00 7.91 44
