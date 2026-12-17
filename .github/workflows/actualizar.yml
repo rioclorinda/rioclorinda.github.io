@@ -1,34 +1,42 @@
 name: Actualizar altura del río
 
 # Cada 30 minutos, sin servidores propios ni claves:
-# 1. Este trabajo usa el entorno "espera", que en Settings > Environments tiene un
+# 1. El ciclo usa el entorno "espera", que en Settings > Environments tiene un
 #    temporizador de 29 minutos. GitHub retiene el trabajo ese tiempo sin usar ningún
 #    servidor (no consume minutos) y después lo corre (cerca de 1 minuto).
 # 2. Al terminar, el trabajo programa la próxima revisión con workflow_dispatch.
-# Si el entorno no tiene temporizador, no se programa nada (evita repeticiones seguidas).
+# Si "espera" no tiene temporizador, no se programa nada (evita repeticiones seguidas).
 # El horario de GitHub (schedule) queda de respaldo para reanudar la cadena si se corta.
+# Revisión inmediata (entorno "ahora", sin espera y sin encadenar): al cambiar este
+# archivo o el actualizador, o con "Run workflow" marcando "Revisar ya".
 
 on:
-  workflow_dispatch:          # la cadena cada 30 min y el botón "Run workflow"
+  workflow_dispatch:
+    inputs:
+      ahora:
+        description: "Revisar ya, sin esperar (no programa la siguiente)"
+        type: boolean
+        default: false
   schedule:
     - cron: "17,47 * * * *"   # respaldo: GitHub suele demorarlo horas o saltearlo
   push:
     branches: [main]
-    paths: [".github/workflows/actualizar.yml"]
+    paths: [".github/workflows/actualizar.yml", "scripts/actualizar.py"]
 
 permissions:
   contents: write   # guardar data/nivel.json
   actions: write    # programar la próxima revisión
 
-concurrency:
-  group: actualizar
-  cancel-in-progress: false
-
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    environment: espera
-    timeout-minutes: 8
+    environment: ${{ (github.event_name == 'push' || inputs.ahora) && 'ahora' || 'espera' }}
+    concurrency:
+      group: ${{ (github.event_name == 'push' || inputs.ahora) && 'actualizar-ahora' || 'actualizar' }}
+      cancel-in-progress: false
+    timeout-minutes: 10
+    env:
+      AHORA: ${{ (github.event_name == 'push' || inputs.ahora) && '1' || '' }}
     steps:
       # Sin acciones externas: solo git y python3 que ya trae el servidor.
       - name: Bajar el repositorio
@@ -43,17 +51,19 @@ jobs:
       - name: Guardar cambios
         working-directory: sitio
         run: |
-          if git diff --quiet data/nivel.json; then
-            echo "Sin cambios"
-          else
-            git config user.name "actualizador"
-            git config user.email "actualizador@users.noreply.github.com"
+          git config user.name "actualizador"
+          git config user.email "actualizador@users.noreply.github.com"
+          for i in 1 2 3; do
+            if git diff --quiet data/nivel.json; then echo "Sin cambios"; break; fi
             git add data/nivel.json
-            git commit -m "Altura del río: $(date -u +'%Y-%m-%d %H:%M') UTC"
-            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
-          fi
+            git commit -q -m "Altura del río: $(date -u +'%Y-%m-%d %H:%M') UTC"
+            if git push -q; then echo "Publicado"; break; fi
+            echo "Llegó otro cambio antes: rehago sobre la última versión"
+            git fetch -q --depth 1 origin main && git reset -q --hard FETCH_HEAD
+            python3 scripts/actualizar.py || true
+          done
       - name: Programar la próxima revisión
-        if: always()
+        if: always() && env.AHORA != '1'
         env:
           TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -98,9 +108,10 @@ jobs:
               print(f"Esta corrida empezó {minutos:.0f} min después de crearse: no esperó. No se encadena.")
               sys.exit(0)
 
-          # 3) No duplicar: si ya hay otra revisión en cola o esperando, alcanza con esa.
+          # 3) No duplicar: si ya hay otra revisión del ciclo en cola o esperando, alcanza con esa.
           corridas = api("/actions/workflows/actualizar.yml/runs?per_page=20")["workflow_runs"]
           otras = [r["id"] for r in corridas if str(r["id"]) != os.environ["RUN_ID"]
+                   and r.get("event") in ("workflow_dispatch", "schedule")
                    and r["status"] in ("queued", "waiting", "requested", "pending")]
           if otras:
               print("Ya hay una revisión programada:", otras); sys.exit(0)
