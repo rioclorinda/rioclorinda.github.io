@@ -14,7 +14,13 @@ Mapa interactivo de exposición estimada a la crecida del río Paraguay en los b
 
 ## Actualización
 
-Los datos se actualizan solos cada 3 horas desde Prefectura Naval Argentina y, de respaldo, desde el INA. Si la fuente no publica un dato nuevo, el sitio muestra el último valor oficial y cuántas horas de demora tiene.
+Los datos se actualizan solos cada 30 minutos desde la estación automática de Nación en Puerto Pilcomayo (Sistema Nacional de Información Hídrica, mide cada 4 horas), Prefectura Naval Argentina y el INA. El sitio muestra siempre el dato oficial más reciente. Los partes de Prefectura también se pueden cargar a mano con un issue.
+
+La revisión cada 30 minutos usa el entorno `espera` (Settings > Environments) con un temporizador de 29 minutos: GitHub retiene cada revisión ese tiempo sin usar servidores y al terminar programa la siguiente. Si se corta, el horario de GitHub la reanuda.
+
+## Cómo calcula el mapa
+
+Nivel del agua = altura de la escala de Puerto Pilcomayo + cero oficial de la escala (52,29 m sobre el nivel del mar, Sistema Nacional de Información Hídrica, estación 12606). Se compara con el relieve de AWS Terrain Tiles.
 
 ## Aviso importante
 
@@ -22,7 +28,7 @@ Es una **estimación orientativa**. No confirma calles inundadas ni zonas segura
 
 ## Fuentes
 
-- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://www.hidraulica.gob.ar/nivhidr.php)
+- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://www.hidraulica.gob.ar/nivhidr.php) · [Sistema Nacional de Información Hídrica](https://snih.hidricosargentina.gob.ar/) (dato automático, sin validar)
 - Relieve: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 - Barrios: [ReNaBaP 2023](https://www.argentina.gob.ar/obras-publicas/sisu/renabap/mapa) (CC BY)
 - Mapa base: © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) · Imágenes satelitales © Esri

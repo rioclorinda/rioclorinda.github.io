@@ -1,21 +1,34 @@
 name: Actualizar altura del río
 
+# Cada 30 minutos, sin servidores propios ni claves:
+# 1. Este trabajo usa el entorno "espera", que en Settings > Environments tiene un
+#    temporizador de 29 minutos. GitHub retiene el trabajo ese tiempo sin usar ningún
+#    servidor (no consume minutos) y después lo corre (cerca de 1 minuto).
+# 2. Al terminar, el trabajo programa la próxima revisión con workflow_dispatch.
+# Si el entorno no tiene temporizador, no se programa nada (evita repeticiones seguidas).
+# El horario de GitHub (schedule) queda de respaldo para reanudar la cadena si se corta.
+
 on:
+  workflow_dispatch:          # la cadena cada 30 min y el botón "Run workflow"
   schedule:
-    - cron: "17,47 * * * *"   # cada 30 minutos (GitHub puede demorarlo)
-  workflow_dispatch:          # botón "Run workflow" para correrlo a mano
+    - cron: "17,47 * * * *"   # respaldo: GitHub suele demorarlo horas o saltearlo
+  push:
+    branches: [main]
+    paths: [".github/workflows/actualizar.yml"]
 
 permissions:
-  contents: write
+  contents: write   # guardar data/nivel.json
+  actions: write    # programar la próxima revisión
 
 concurrency:
   group: actualizar
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    environment: espera
+    timeout-minutes: 8
     steps:
       # Sin acciones externas: solo git y python3 que ya trae el servidor.
       - name: Bajar el repositorio
@@ -39,3 +52,64 @@ jobs:
             git commit -m "Altura del río: $(date -u +'%Y-%m-%d %H:%M') UTC"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           fi
+      - name: Programar la próxima revisión
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, time, urllib.request, urllib.error
+          from datetime import datetime, timezone
+          API = "https://api.github.com/repos/" + os.environ["REPO"]
+          BASE = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "rioclorinda-actualizador"}
+          AUTH = dict(BASE, Authorization="Bearer " + os.environ["TOKEN"])
+
+          def api(path, data=None, auth=True):
+              req = urllib.request.Request(API + path, headers=AUTH if auth else BASE,
+                                           data=None if data is None else json.dumps(data).encode(),
+                                           method="GET" if data is None else "POST")
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  b = r.read()
+                  return json.loads(b) if b else {}
+
+          # 1) Solo si el entorno "espera" tiene un temporizador de 20 minutos o más.
+          try:
+              try:
+                  env = api("/environments/espera")
+              except urllib.error.HTTPError:
+                  env = api("/environments/espera", auth=False)
+          except Exception as e:
+              print("No se pudo leer el entorno 'espera':", e); sys.exit(0)
+          espera = max([r.get("wait_timer") or 0 for r in env.get("protection_rules", [])
+                        if r.get("type") == "wait_timer"] or [0])
+          if espera < 20:
+              print(f"El entorno 'espera' no tiene temporizador de 20 min o más ({espera} min). "
+                    "No se programa la próxima revisión.")
+              sys.exit(0)
+
+          # 2) Doble control: esta corrida tiene que haber esperado de verdad.
+          run = api(f"/actions/runs/{os.environ['RUN_ID']}")
+          creada = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
+          minutos = (datetime.now(timezone.utc) - creada).total_seconds() / 60
+          if minutos < 15:
+              print(f"Esta corrida empezó {minutos:.0f} min después de crearse: no esperó. No se encadena.")
+              sys.exit(0)
+
+          # 3) No duplicar: si ya hay otra revisión en cola o esperando, alcanza con esa.
+          corridas = api("/actions/workflows/actualizar.yml/runs?per_page=20")["workflow_runs"]
+          otras = [r["id"] for r in corridas if str(r["id"]) != os.environ["RUN_ID"]
+                   and r["status"] in ("queued", "waiting", "requested", "pending")]
+          if otras:
+              print("Ya hay una revisión programada:", otras); sys.exit(0)
+
+          for intento in range(3):
+              try:
+                  api("/actions/workflows/actualizar.yml/dispatches", {"ref": "main"})
+                  print(f"Próxima revisión programada: corre en unos {espera} minutos.")
+                  break
+              except Exception as e:
+                  print("Reintento al programar:", e); time.sleep(10)
+          PY
