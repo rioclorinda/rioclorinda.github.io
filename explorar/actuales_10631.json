@@ -1,0 +1,87 @@
+{
+ "d": {
+  "__type": "WebSSRHv2_1.WCFIntegracion.CRespuestaMedicionesCodigo",
+  "Mediciones": [
+   {
+    "ExtensionData": {},
+    "Codigo": 4,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Velocidad del Viento",
+    "Valor": 4
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 18,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Humedad",
+    "Valor": 76
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 20,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Precipitación",
+    "Valor": 0
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 9998,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Precipitación Instantánea",
+    "Valor": 0
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 218,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Presión Atmosférica [mBar]",
+    "Valor": 907.2
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 12,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Radiacion Solar",
+    "Valor": 0
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 14,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Temperatura Bulbo Seco",
+    "Valor": 14
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 5,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Dirección del Viento",
+    "Valor": 51
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 1,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Altura",
+    "Valor": 3.38
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 6,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Temperatura Tanque Evaporacion",
+    "Valor": 10.8
+   },
+   {
+    "ExtensionData": {},
+    "Codigo": 10,
+    "FechaHora": "/Date(1797476400000)/",
+    "NombreCodigo": "Evaporación",
+    "Valor": 187.21
+   }
+  ],
+  "ExtensionData": {},
+  "MsgErr": "",
+  "RespuestaOK": true
+ }
+}

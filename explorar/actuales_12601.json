@@ -1,0 +1,9 @@
+{
+ "d": {
+  "__type": "WebSSRHv2_1.WCFIntegracion.CRespuestaMedicionesCodigo",
+  "Mediciones": [],
+  "ExtensionData": {},
+  "MsgErr": "",
+  "RespuestaOK": true
+ }
+}

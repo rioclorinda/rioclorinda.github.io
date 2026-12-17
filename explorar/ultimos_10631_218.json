@@ -1,0 +1,219 @@
+{
+ "d": {
+  "__type": "WebSSRHv2_1.WCFIntegracion.CRespuestaMedicionesBlock",
+  "Mediciones": [
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797217200000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 899.5
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797231600000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 898.9
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797246000000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 901.5
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797260400000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 903.5
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797274800000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 902.8
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797289200000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 904.6
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797303600000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 907.5
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797318000000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 907.8
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797332400000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 909.9
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797346800000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 911.3
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797361200000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 909.4
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797375600000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 909.2
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797390000000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 910.6
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797404400000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 908.3
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797418800000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 909.8
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797433200000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 909.7
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797447600000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 907.2
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797462000000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 905.7
+     }
+    ]
+   },
+   {
+    "ExtensionData": {},
+    "FechaHora": "/Date(1797476400000)/",
+    "Mediciones": [
+     {
+      "ExtensionData": {},
+      "Codigo": 218,
+      "Valor": 907.2
+     }
+    ]
+   }
+  ],
+  "ExtensionData": {},
+  "MsgErr": "",
+  "RespuestaOK": true
+ }
+}

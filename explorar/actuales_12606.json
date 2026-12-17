@@ -1,0 +1,17 @@
+{
+ "d": {
+  "__type": "WebSSRHv2_1.WCFIntegracion.CRespuestaMedicionesCodigo",
+  "Mediciones": [
+   {
+    "ExtensionData": {},
+    "Codigo": 1,
+    "FechaHora": "/Date(1797490800000)/",
+    "NombreCodigo": "Altura",
+    "Valor": 7.91
+   }
+  ],
+  "ExtensionData": {},
+  "MsgErr": "",
+  "RespuestaOK": true
+ }
+}
