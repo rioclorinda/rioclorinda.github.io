@@ -112,6 +112,37 @@ aside{overflow:auto;background:var(--card);border-left:1px solid var(--line)}
    <a class="histbtn" href="#historia" id="histbtn"><span>¿Qué tan grande es esta crecida?</span><b id="histmini">Ver récords</b></a>
   </div>
   <div class="blk afect" id="afect" hidden></div>
+  <div class="blk emer" id="emergencias">
+   <h2>Emergencias</h2>
+   <div class="tels">
+    <a href="tel:911"><b>911</b><span>Emergencias</span></a>
+    <a href="tel:103"><b>103</b><span>Defensa Civil</span></a>
+    <a href="tel:100"><b>100</b><span>Bomberos</span></a>
+    <a href="tel:106"><b>106</b><span>Prefectura</span></a>
+    <a href="tel:107"><b>107</b><span>Emergencias médicas</span></a>
+   </div>
+   <p class="evh">Centros de evacuados informados</p>
+   <ul class="evl">
+    <li><b>Polideportivo</b> y <b>playones deportivos</b> de la ciudad</li>
+    <li><b>Plaza Maradona</b>: familias de Porteño Sur</li>
+    <li><b>Puerto Pilcomayo</b></li>
+    <li><b>Complejo deportivo Hermana Clara</b>: familias de Riacho Negro y Porteño Norte</li>
+   </ul>
+   <p class="sub">Antes de ir, consultá al 103 o al Comando de Emergencia del Municipio si hay lugar. La lista puede no estar completa.</p>
+   <p class="src">Teléfonos: <a href="https://www.argentina.gob.ar/tema/emergencias" target="_blank" rel="noopener">Gobierno nacional</a> y Defensa Civil de Formosa (107: SIPEC). Centros de evacuados: Cruz Roja en <a href="https://reliefweb.int/report/argentina/arg-inundacion-12-2026-clorinda-formosa-crecida-del-rio-paraguay-y-temporales-2026-12-15" target="_blank" rel="noopener">ReliefWeb</a>, <a href="https://clorindaaldia.com/2026/12/12/mas-de-170-mm-cayeron-en-clorinda-en-las-ultimas-48-hs/" target="_blank" rel="noopener">Clorinda al Día</a> y diputada A. Santillán en <a href="https://agenfor.com.ar/2026/12/clorinda-santillan-aseguro-que-trabajan-de-forma-mancomunada-para-asistir-a-damnificados-por-la-crecida-del-rio-paraguay/" target="_blank" rel="noopener">AGENFOR</a>, del 12 al 15/12.</p>
+  </div>
+<style>
+.emer h2{margin:0 0 10px}
+.tels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tels a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:8px 4px;border-radius:10px;background:#a3242b;color:#fff;text-decoration:none;text-align:center}
+.tels a:active{filter:brightness(.9)}
+.tels b{font-size:20px;font-weight:800;line-height:1}
+.tels span{font-size:11px;line-height:1.2}
+.evh{margin:14px 0 6px;font-weight:800;font-size:14px;color:var(--deep)}
+.evl{margin:0 0 8px;padding-left:18px;font-size:13.5px}
+.evl li{margin:3px 0}
+.emer .sub{margin:6px 0 0;color:var(--mut);font-size:12.5px;line-height:1.4}
+</style>
 <style>
 .ctl{display:flex;gap:10px;align-items:center}
 .ctl output{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;min-width:4.4ch}
