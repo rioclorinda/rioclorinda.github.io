@@ -205,10 +205,9 @@ def main():
                 if ant and ultima < ant < desde:
                     desde = ant
                 datos["snih"]["falla_desde"] = desde
-                datos["snih"]["falla_h"] = nuevas[-1][1]
             else:
                 datos["snih"].pop("falla_desde", None)
-                datos["snih"].pop("falla_h", None)
+            datos["snih"].pop("falla_h", None)
         if malas:
             avisos.append(f"SNIH: {len(malas)} lecturas descartadas, la última {malas[-1]}")
     except Exception as e:

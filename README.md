@@ -15,7 +15,7 @@ Mapa interactivo de exposición estimada a la crecida del río Paraguay en los b
 
 ## Actualización
 
-Los datos se actualizan solos cada 30 minutos desde la estación automática de Nación en Puerto Pilcomayo (Sistema Nacional de Información Hídrica, mide cada 4 horas), Prefectura Naval Argentina y el INA. El sitio muestra siempre el dato oficial más reciente. Los partes de Prefectura también se pueden cargar a mano con un issue.
+Los datos se revisan solos varias veces al día (cada 30 minutos cuando el entorno `espera` tiene el temporizador) desde la estación automática de Nación en Puerto Pilcomayo (Sistema Nacional de Información Hídrica, mide cada 4 horas), Prefectura Naval Argentina y el INA. Las lecturas automáticas que no coinciden con la escala de Prefectura se descartan y no se muestran. El sitio muestra siempre el dato oficial más reciente. Los partes de Prefectura también se pueden cargar a mano con un issue.
 
 La revisión cada 30 minutos usa el entorno `espera` (Settings > Environments) con un temporizador de 29 minutos: GitHub retiene cada revisión ese tiempo sin usar servidores y al terminar programa la siguiente. Si se corta, el horario de GitHub la reanuda.
 
