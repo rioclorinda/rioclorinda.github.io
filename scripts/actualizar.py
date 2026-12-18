@@ -124,13 +124,27 @@ def snih():
             if str(m.get("Codigo")) == SNIH_ALTURA and v is not None and 0 < float(v) < 12:
                 obs.append([t, round(float(v), 2)])
     obs.sort()
-    # Descarta saltos imposibles (más de 50 cm entre lecturas seguidas): error del sensor
-    limpio = []
+    return obs
+
+
+def validar_snih(obs, refs, tol=0.6, horas=36):
+    """La estación automática puede fallar: el 18/12/2026 pasó de 8,04 m a 1,22 m en 4 horas.
+    Se compara cada lectura con el dato más cercano de la escala de Prefectura (serie del INA o
+    partes): se admite hasta `tol` m de diferencia si está a menos de `horas` horas, y 30 cm más
+    por cada día adicional. Después se descartan los saltos de más de 50 cm entre lecturas."""
+    ref = [(dt.datetime.fromisoformat(t), h) for t, h in refs]
+    buenas, malas = [], []
     for t, h in obs:
-        if limpio and abs(h - limpio[-1][1]) > 0.5:
-            continue
-        limpio.append([t, h])
-    return limpio
+        tt = dt.datetime.fromisoformat(t)
+        cerca = sorted((abs((t2 - tt).total_seconds()), h2) for t2, h2 in ref)
+        margen = tol + 0.3 * max(0.0, (cerca[0][0] - horas * 3600) / 86400) if cerca else None
+        if cerca and abs(h - cerca[0][1]) > margen:
+            malas.append([t, h])
+        elif buenas and abs(h - buenas[-1][1]) > 0.5:
+            malas.append([t, h])
+        else:
+            buenas.append([t, h])
+    return buenas, malas
 
 
 def main():
@@ -175,10 +189,28 @@ def main():
         avisos.append(f"INA: {e}")
 
     try:
-        s = snih()
+        crudo = snih()
+        partes = (datos.get("aviso") or {}).get("partes") or []
+        refs = sorted(serie.items()) + [(p["at"], p["h"]) for p in partes]
+        s, malas = validar_snih(crudo, refs)
+        previo = datos.get("snih") or {}
         if s:
             datos["snih"] = {"serie": s, "at": s[-1][0], "h": s[-1][1], "estacion": SNIH_ESTACION,
                              "fuente": "Sistema Nacional de Información Hídrica (Nación), estación automática Puerto Pilcomayo. Dato sin validar."}
+        if datos.get("snih"):
+            ultima = datos["snih"]["at"]
+            nuevas = [m for m in malas if m[0] > ultima]
+            if nuevas:
+                desde, ant = nuevas[0][0], previo.get("falla_desde")
+                if ant and ultima < ant < desde:
+                    desde = ant
+                datos["snih"]["falla_desde"] = desde
+                datos["snih"]["falla_h"] = nuevas[-1][1]
+            else:
+                datos["snih"].pop("falla_desde", None)
+                datos["snih"].pop("falla_h", None)
+        if malas:
+            avisos.append(f"SNIH: {len(malas)} lecturas descartadas, la última {malas[-1]}")
     except Exception as e:
         avisos.append(f"SNIH: {e}")
 

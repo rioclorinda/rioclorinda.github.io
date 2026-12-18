@@ -258,11 +258,11 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
      <li id="kRise"><b>Subió muy rápido:</b> el río aumentó casi 5 metros en 20 días.</li>
      <li><b>Llegó temprano en el año:</b> la mayoría de las grandes crecidas tuvieron su pico entre mayo y julio. En 1982 y en 2015 el río ya estaba alto en diciembre, como ahora, y siguió subiendo durante semanas.</li>
      <li><b>Es un nivel poco frecuente:</b> según los valores de referencia del INA, el río supera los 6,89 m apenas el 5% del tiempo.</li>
-     <li><b>Qué esperan los técnicos:</b> el 15/12 el INA preveía cerca de 7,80 m en Puerto Pilcomayo hacia el 20 de diciembre; el río superó ese valor el 16/12, antes de lo previsto. En Paraguay advierten que, si sigue el ritmo actual, en enero podría acercarse a los niveles de 1982-1983.</li>
+     <li><b>Qué esperan los técnicos:</b> el 15/12 el INA preveía cerca de 7,80 m en Puerto Pilcomayo hacia el 20 de diciembre, y el río superó ese valor el 16/12. En Paraguay, la Administración Nacional de Navegación y Puertos estimó el 18/12 que en Asunción el río podría llegar a 9 m hacia el 30 de diciembre si llueve lo pronosticado.</li>
      <li><b>Una diferencia con 1983:</b> el sistema de defensas de la ciudad se levantó a partir de aquella crecida.</li>
     </ul>
     <p class="hnote">Estas comparaciones ayudan a dimensionar la crecida, pero no son un pronóstico: cada año depende de las lluvias en toda la cuenca.</p>
-    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <span id="hsrc">ver el dato oficial arriba</span> · pronóstico del INA: citado por Cruz Roja en <a href="https://reliefweb.int/report/argentina/arg-inundacion-12-2026-clorinda-formosa-crecida-del-rio-paraguay-y-temporales-2026-12-15">ReliefWeb</a>, 15/12/2026 · proyección en Paraguay: <a href="https://www.abc.com.py/clima/2026/12/11/rio-paraguay-supera-el-nivel-de-alerta-y-podria-alcanzar-niveles-historicos-en-enero/">ANNP (Paraguay) en ABC Color</a>, 11/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
+    <p class="src">Fuentes: registro oficial del <a href="https://www.hidraulica.gob.ar/nivhidr.php">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <span id="hsrc">ver el dato oficial arriba</span> · pronóstico del INA: citado por Cruz Roja en <a href="https://reliefweb.int/report/argentina/arg-inundacion-12-2026-clorinda-formosa-crecida-del-rio-paraguay-y-temporales-2026-12-15">ReliefWeb</a>, 15/12/2026 · proyección en Paraguay: <a href="https://www.abc.com.py/clima/2026/12/18/crecida-del-rio-cuando-podria-alcanzar-el-record-de-1983-lo-que-dice-un-especialista/" target="_blank" rel="noopener">ANNP (Paraguay) en ABC Color</a>, 18/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
    </div>
   </details>
   <details class="card" id="defensas">
@@ -540,7 +540,7 @@ function lectura(J){
  const D=J.actual,A=J.aviso||{},ps=(A.partes||[]).slice().sort((a,b)=>a.at<b.at?-1:1),P=ps[ps.length-1]||null,S=(J.snih&&J.snih.at&&J.snih.h)?J.snih:null,c=[];
  if(J.pilcomayo_estado!=='S/E')c.push({k:'pna',h:D.h,at:D.at,r:2});
  else c.push({k:'ina',h:D.h,at:D.at,prev:{h:D.prev,at:D.before},r:0});
- if(P)c.push({k:'parte',h:P.h,at:P.at,t:P.t||'',prev:ps[ps.length-2]||null,r:3});
+ if(P)c.push({k:'parte',h:P.h,at:P.at,t:P.t||'',s:P.s||'',prev:ps[ps.length-2]||null,r:3});
  if(S){const ss=S.serie||[],t24=T(S.at)-864e5;let p24=null;for(const [t,v] of ss)if(T(t)<=t24+18e5)p24={h:v,at:t};
   c.push({k:'snih',h:S.h,at:S.at,prev:ss.length>1?{h:ss[ss.length-2][1],at:ss[ss.length-2][0]}:null,p24,r:1})}
  c.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:b.r-a.r);
@@ -548,8 +548,8 @@ function lectura(J){
 }
 const cuando=c=>c.k==='ina'?ddmm(c.at)+' · lectura diaria':ddmm(c.at)+' · '+hora(c.at);
 const NACION='Sistema Nacional de Información Hídrica (Nación)';
-const quienTxt=c=>c.k==='ina'?'Escala de Prefectura en Puerto Pilcomayo, publicada por el INA':c.k==='snih'?'Medición automática del '+NACION+', estación Puerto Pilcomayo':'Informado por la Prefectura Naval Argentina en Puerto Pilcomayo';
-const fuenteTxt=c=>c.k==='ina'?'INA, serie diaria de la escala de Prefectura en Puerto Pilcomayo, '+ddmm(c.at):c.k==='snih'?NACION+', estación automática Puerto Pilcomayo, '+ddmm(c.at)+' '+hora(c.at)+'. Dato sin validar.':'Prefectura Naval Argentina (Puerto Pilcomayo), parte de las '+hora(c.at)+' del '+ddmm(c.at);
+const quienTxt=c=>c.k==='ina'?'Escala de Prefectura en Puerto Pilcomayo, publicada por el INA':c.k==='snih'?'Medición automática del '+NACION+', estación Puerto Pilcomayo':'Informado por la Prefectura Naval Argentina en Puerto Pilcomayo'+(c.s?' (difundido por '+c.s+')':'');
+const fuenteTxt=c=>c.k==='ina'?'INA, serie diaria de la escala de Prefectura en Puerto Pilcomayo, '+ddmm(c.at):c.k==='snih'?NACION+', estación automática Puerto Pilcomayo, '+ddmm(c.at)+' '+hora(c.at)+'. Dato sin validar.':'Prefectura Naval Argentina (Puerto Pilcomayo), parte de las '+hora(c.at)+' del '+ddmm(c.at)+(c.s?', difundido por '+c.s:'');
 function difTxt(c){
  if(c.k==='snih'){const d1=c.prev?Math.round((c.h-c.prev.h)*100):null,d2=c.p24?Math.round((c.h-c.p24.h)*100):null,v=d=>d>0?'sube '+d+' cm':d<0?'baja '+(-d)+' cm':'sin cambios';let s='';
   if(d1!==null)s=v(d1)+' desde la lectura anterior ('+(c.prev.at.slice(11,16)==='00:00'?'medianoche':hora(c.prev.at))+')';
@@ -563,7 +563,7 @@ function primerPunto(c){
  const dia=DIAS[new Date(c.at.slice(0,10)+'T12:00:00').getDay()];
  if(c.k==='ina')return '**'+dia+' '+ddmm(c.at)+':** la lectura diaria de la escala de Prefectura, publicada por el INA, marca **'+fmt(c.h)+' m** en Puerto Pilcomayo. '+difTxt(c);
  if(c.k==='snih')return '**'+dia+' '+ddmm(c.at)+', '+hora(c.at)+':** la estación automática de Nación en Puerto Pilcomayo marca **'+fmt(c.h)+' m**. '+difTxt(c)+' Es una medición automática, publicada sin validar.';
- return '**'+dia+' '+ddmm(c.at)+', '+hora(c.at)+':** Prefectura informó **'+fmt(c.h)+' m** en Puerto Pilcomayo. '+difTxt(c);
+ return '**'+dia+' '+ddmm(c.at)+', '+hora(c.at)+':** Prefectura informó **'+fmt(c.h)+' m** en Puerto Pilcomayo'+(c.s?' (difundido por '+c.s+')':'')+'. '+difTxt(c);
 }
 function spark(S){
  const SE=J0&&J0.pilcomayo_estado==='S/E',SN=SE&&J0.snih&&J0.snih.serie&&J0.snih.serie.length?J0.snih.serie:null;
@@ -592,7 +592,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  $('when').textContent='Medición oficial del '+dt(D.at)+' · nivel de '+(st==='Normal'?'normalidad':st.toLowerCase());
  const age=(Date.now()-Date.parse(D.at+':00-03:00'))/36e5;
  const PNA='<a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/" target="_blank" rel="noopener">Ver la página de Prefectura</a>';
- if(J.pilcomayo_estado==='S/E'){$('stale').className='pna';$('stale').innerHTML=(J.aviso&&J.aviso.pna)?'<b>'+J.aviso.pna.t+'</b>'+J.aviso.pna.x+' '+PNA+'.':'<b>Prefectura Naval no está publicando mediciones</b>Desde el sábado 12 de diciembre, Prefectura no informa la altura del río en Puerto Pilcomayo, porque el agua superó la escala de medición. Su último valor fue de '+fmt(D.h)+' m. Cuando vuelva a medir, este sitio lo va a mostrar automáticamente. '+PNA+'.'}
+ if(J.pilcomayo_estado==='S/E'){$('stale').className='pna';$('stale').innerHTML=(J.aviso&&J.aviso.pna)?'<b>'+J.aviso.pna.t+'</b>'+J.aviso.pna.x+(J.snih&&J.snih.falla_desde?' Desde el '+ddmm(J.snih.falla_desde)+' a las '+hora(J.snih.falla_desde)+' la estación automática de Nación informa valores que no corresponden a la altura del río, por eso el sitio no los usa.':'')+' '+PNA+'.':'<b>Prefectura Naval no está publicando mediciones</b>Desde el sábado 12 de diciembre, Prefectura no informa la altura del río en Puerto Pilcomayo, porque el agua superó la escala de medición. Su último valor fue de '+fmt(D.h)+' m. Cuando vuelva a medir, este sitio lo va a mostrar automáticamente. '+PNA+'.'}
  else $('stale').innerHTML=(age>12?'La última medición de Prefectura tiene '+Math.round(age)+' horas. ':'')+PNA+'.';
   const A=J.aviso||null;CUR=lectura(J);let ini=CUR.h,pres=[['Alerta · 5,35',D.alert],['Evacuación · 6,00',D.evac],['7 m',7],['8 m',8],['9 m',9],['10 m',10],['11 m',11]];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -622,14 +622,19 @@ function fresh(){if(!J0)return;const t=Date.parse(J0.actualizado+':00-03:00'),m=
  $('ftxt').textContent='Sitio actualizado '+txt;const f=$('fresh');f.classList.toggle('old',m>=240&&m<720);f.classList.toggle('stale',m>=720);
  f.title='Este sitio revisó las fuentes oficiales por última vez el '+dt(J0.actualizado)+'. La medición del río es otra cosa: es la fecha que publica Prefectura o el INA.'}
 setInterval(fresh,30000);
-const SAMEH={13:[7.13,7.26],14:[7.10,7.31],15:[7.09,7.37],16:[7.08,7.45],17:[7.10,7.55]};
-function dayNow(){const t=(CUR&&CUR.at)||(D&&D.at);if(t&&t.slice(5,7)==='12')return +t.slice(8,10);return 14}
+const SAMEH={"12-10":[7.18,7.04],"12-11":[7.18,7.21],"12-12":[7.16,7.21],"12-13":[7.13,7.26],"12-14":[7.1,7.31],"12-15":[7.09,7.37],"12-16":[7.08,7.45],"12-17":[7.1,7.55],"12-18":[7.07,7.61],"12-19":[7.07,7.73],"12-20":[7.05,7.89],"12-21":[7.05,7.93],"12-22":[7.1,7.99],"12-23":[7.12,8.05],"12-24":[7.14,8.09],"12-25":[7.19,8.19],"12-26":[7.21,8.2],"12-27":[7.25,8.23],"12-28":[7.3,8.23],"12-29":[7.35,8.23],"12-30":[7.39,8.27],"12-31":[7.42,8.27],"01-01":[7.48,8.3],"01-02":[7.54,8.28],"01-03":[7.56,8.28],"01-04":[7.59,8.23],"01-05":[7.6,8.27],"01-06":[7.61,8.26],"01-07":[7.62,8.24],"01-08":[7.62,8.18],"01-09":[7.6,8.13],"01-10":[7.58,8.12],"01-11":[7.57,8.06],"01-12":[7.54,8.0],"01-13":[7.52,8.0],"01-14":[7.47,7.92],"01-15":[7.42,7.9],"01-16":[7.37,7.85],"01-17":[7.3,7.82],"01-18":[7.25,7.73],"01-19":[7.2,7.68],"01-20":[7.12,7.61],"01-21":[7.05,7.5],"01-22":[6.98,7.46],"01-23":[6.96,7.46],"01-24":[6.86,7.39],"01-25":[6.81,7.3],"01-26":[6.79,7.29],"01-27":[6.78,7.22],"01-28":[6.7,7.15],"01-29":[6.66,7.06],"01-30":[6.65,7.03],"01-31":[6.64,7.0]};
+function dayNow(){const t=(CUR&&CUR.at)||(D&&D.at);return t?t.slice(0,10):''}
 function sameDay(hoy){
- const dd=dayNow(),ks=Object.keys(SAMEH).map(Number),k=ks.reduce((a,b)=>Math.abs(b-dd)<Math.abs(a-dd)?b:a),[v82,v15]=SAMEH[k];
- const d15=Math.round((Date.UTC(2016,0,1)-Date.UTC(2015,11,k))/864e5),cmp=(x,y)=>fmt(Math.abs(x-y))+' m '+(x>=y?'más':'menos');
- $('same').innerHTML='<div><span>'+k+' dic 1982</span><strong>'+fmt(v82)+' m</strong><em>Llegó a 9,22 m cinco meses después (mayo de 1983).</em></div>'
-  +'<div><span>'+k+' dic 2015</span><strong>'+fmt(v15)+' m</strong><em>Llegó a 8,30 m '+d15+' días después (1 de enero de 2016).</em></div>'
-  +'<div class="hoy"><span>'+dd+' dic 2026</span><strong>'+fmt(hoy)+' m</strong><em>'+(k===dd?'Hoy el río está '+cmp(hoy,v15)+' que el mismo día de 2015 y '+cmp(hoy,v82)+' que en 1982.':'Dato oficial más reciente.')+'</em></div>';
+ const f=dayNow(),k=f.slice(5),box=$('same'),hh=box.previousElementSibling;
+ if(!SAMEH[k]){box.hidden=true;if(hh)hh.hidden=true;return}
+ box.hidden=false;if(hh)hh.hidden=false;
+ const [v1,v2]=SAMEH[k],mm=+k.slice(0,2),dd=+k.slice(3),ene=mm===1,y1=ene?1983:1982,y2=ene?2016:2015,mes=ene?' ene ':' dic ';
+ const dias=Math.round((Date.UTC(2016,0,1)-Date.UTC(y2,mm-1,dd))/864e5),cmp=(x,y)=>fmt(Math.abs(x-y))+' m '+(x>=y?'más':'menos');
+ const t1='Llegó a 9,22 m '+(ene?'cuatro':'cinco')+' meses después (mayo de 1983).';
+ const t2=dias>0?'Llegó a 8,30 m '+dias+(dias===1?' día':' días')+' después (1 de enero de 2016).':dias===0?'Ese día fue el pico de aquella crecida: 8,30 m.':'El pico de 8,30 m había sido el 1 de enero; después empezó a bajar.';
+ box.innerHTML='<div><span>'+dd+mes+y1+'</span><strong>'+fmt(v1)+' m</strong><em>'+t1+'</em></div>'
+  +'<div><span>'+dd+mes+y2+'</span><strong>'+fmt(v2)+' m</strong><em>'+t2+'</em></div>'
+  +'<div class="hoy"><span>'+dd+mes+f.slice(0,4)+'</span><strong>'+fmt(hoy)+' m</strong><em>Hoy el río está '+cmp(hoy,v2)+' que el mismo día de '+y2+' y '+cmp(hoy,v1)+' que en '+y1+'.</em></div>';
 }
 function riseKey(hoy){const dd=dayNow(),el=$('kRise');if(el)el.innerHTML='<b>Subió muy rápido:</b> el río aumentó '+fmt(hoy-2.42)+' m en '+(9+dd)+' días, de 2,42 m el 21 de noviembre a '+fmt(hoy)+' m el '+dd+' de diciembre.'}
 function hist(hoy,lab){
