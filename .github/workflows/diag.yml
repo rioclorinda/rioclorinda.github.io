@@ -1,0 +1,39 @@
+name: Diagnóstico SNIH (una vez)
+on:
+  push:
+    branches: [diag]
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar SNIH y guardar respuesta
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git clone -q --depth 1 -b diag "https://x-access-token:${TOKEN}@github.com/${REPO}.git" r && cd r
+          python3 - <<'PY'
+          import json, urllib.request, re, datetime as dt
+          U = "https://snih.hidricosargentina.gob.ar/MuestraDatos.aspx/LeerUltimosRegistros"
+          out = {}
+          for nombre, desde, hasta in [("hasta_hoy", "2026-12-16", "2026-12-18"), ("hasta_manana", "2026-12-16", "2026-12-19")]:
+              try:
+                  body = json.dumps({"fechaDesde": desde, "fechaHasta": hasta, "estacion": "12606", "codigo": "1"}).encode()
+                  req = urllib.request.Request(U, data=body, method="POST", headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "rio-clorinda/1.0"})
+                  d = json.loads(urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "replace"))["d"]
+                  filas = []
+                  for b in d.get("Mediciones") or []:
+                      ms = int(re.search(r"-?\d+", b["FechaHora"]).group())
+                      t = (dt.datetime.utcfromtimestamp(ms / 1000) - dt.timedelta(hours=3)).strftime("%Y-%m-%d %H:%M")
+                      filas.append([t, [(m.get("Codigo"), m.get("Valor")) for m in (b.get("Mediciones") or [])]])
+                  out[nombre] = {"claves": sorted(d.keys()), "n": len(filas), "ultimas": filas[-12:]}
+              except Exception as e:
+                  out[nombre] = {"error": repr(e)}
+          open("diag.json", "w").write(json.dumps(out, ensure_ascii=False, indent=1))
+          print(json.dumps(out, ensure_ascii=False)[:3000])
+          PY
+          git config user.name diag && git config user.email diag@users.noreply.github.com
+          git add diag.json && git commit -qm "diag" && git push -q origin HEAD:diag
