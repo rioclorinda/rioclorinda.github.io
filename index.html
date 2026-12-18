@@ -636,7 +636,7 @@ function sameDay(hoy){
   +'<div><span>'+dd+mes+y2+'</span><strong>'+fmt(v2)+' m</strong><em>'+t2+'</em></div>'
   +'<div class="hoy"><span>'+dd+mes+f.slice(0,4)+'</span><strong>'+fmt(hoy)+' m</strong><em>Hoy el río está '+cmp(hoy,v2)+' que el mismo día de '+y2+' y '+cmp(hoy,v1)+' que en '+y1+'.</em></div>';
 }
-function riseKey(hoy){const dd=dayNow(),el=$('kRise');if(el)el.innerHTML='<b>Subió muy rápido:</b> el río aumentó '+fmt(hoy-2.42)+' m en '+(9+dd)+' días, de 2,42 m el 21 de noviembre a '+fmt(hoy)+' m el '+dd+' de diciembre.'}
+function riseKey(hoy){const f=dayNow(),el=$('kRise');if(!el||!f)return;const y=+f.slice(0,4),m=+f.slice(5,7),d=+f.slice(8,10),n=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,10,21))/864e5),M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];el.innerHTML='<b>Subió muy rápido:</b> el río aumentó '+fmt(hoy-2.42)+' m en '+n+' días, de 2,42 m el 21 de noviembre a '+fmt(hoy)+' m el '+d+' de '+M[m-1]+'.'}
 function hist(hoy,lab){
  const rows=[['Hoy',hoy,lab,1]].concat(REC.map(([y,v,d],i)=>[y,v,d,0,i===0]));
  const mx=10;
