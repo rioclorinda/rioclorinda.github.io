@@ -8,7 +8,7 @@ name: Actualizar altura del río
 # Si "espera" no tiene temporizador, no se programa nada (evita repeticiones seguidas).
 # El horario de GitHub (schedule) queda de respaldo para reanudar la cadena si se corta.
 # Revisión inmediata (entorno "ahora", sin espera y sin encadenar): al cambiar este
-# archivo o el actualizador, o con "Run workflow" marcando "Revisar ya".
+# archivo o el actualizador, o con "Run workflow" marcando "Revisar ya" (Actions).
 
 on:
   workflow_dispatch:
