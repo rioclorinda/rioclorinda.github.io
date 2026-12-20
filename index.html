@@ -553,30 +553,30 @@ let CUR=null;
 const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const ddmm=t=>(+t.slice(8,10))+'/'+(+t.slice(5,7));
 const hora=t=>{const hh=+t.slice(11,13),mm=t.slice(14,16);return hh+(mm!=='00'?':'+mm:'')+' h'};
-function previa(J,at){let b=null;const add=(t,h,k)=>{if(t<at&&h!=null&&(!b||t>b.at))b={at:t,h,k}};
- (J.serie||[]).forEach(([t,h])=>add(t,h,'ina'));((J.aviso&&J.aviso.partes)||[]).forEach(p=>add(p.at,p.h,'parte'));
+function previa(J,at){let b=null;const add=(t,h,k,sh)=>{if(t<at&&h!=null&&(!b||t>b.at))b={at:t,h,k,sh:sh||0}};
+ (J.serie||[]).forEach(([t,h])=>add(t,h,'ina'));((J.aviso&&J.aviso.partes)||[]).forEach(p=>add(p.at,p.h,'parte',p.sh));
  if(J.snih&&J.snih.serie)J.snih.serie.forEach(([t,h])=>add(t,h,'snih'));return b}
 function lectura(J){
  const D=J.actual,A=J.aviso||{},ps=(A.partes||[]).slice().sort((a,b)=>a.at<b.at?-1:1),P=ps[ps.length-1]||null,S=(J.snih&&J.snih.at&&J.snih.h)?J.snih:null,c=[];
  if(J.pilcomayo_estado!=='S/E')c.push({k:'pna',h:D.h,at:D.at,r:2});
  else c.push({k:'ina',h:D.h,at:D.at,prev:previa(J,D.at),r:0});
- if(P)c.push({k:'parte',h:P.h,at:P.at,t:P.t||'',s:P.s||'',prev:previa(J,P.at),r:3});
+ if(P)c.push({k:'parte',h:P.h,at:P.at,t:P.t||'',s:P.s||'',sh:P.sh||0,prev:previa(J,P.at),r:3});
  if(S){const ss=S.serie||[],t24=T(S.at)-864e5;let p24=null;for(const [t,v] of ss)if(T(t)<=t24+18e5)p24={h:v,at:t};
   c.push({k:'snih',h:S.h,at:S.at,prev:ss.length>1?{h:ss[ss.length-2][1],at:ss[ss.length-2][0]}:null,p24,r:1})}
  c.sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:b.r-a.r);
  return c[0];
 }
-const cuando=c=>c.k==='ina'?ddmm(c.at)+' · lectura diaria':ddmm(c.at)+' · '+hora(c.at);
+const cuando=c=>c.k==='ina'?ddmm(c.at)+' · lectura diaria':c.sh?'último dato, difundido por '+(c.s||'la prensa')+' el '+ddmm(c.at)+' sin la hora de medición':ddmm(c.at)+' · '+hora(c.at);
 const NACION='Sistema Nacional de Información Hídrica (Nación)';
-const quienTxt=c=>c.k==='ina'?'Escala de Prefectura en Puerto Pilcomayo, publicada por el INA':c.k==='snih'?'Medición automática del '+NACION+', estación Puerto Pilcomayo':'Informado por la Prefectura Naval Argentina en Puerto Pilcomayo'+(c.s?' (difundido por '+c.s+')':'');
-const fuenteTxt=c=>c.k==='ina'?'INA, serie diaria de la escala de Prefectura en Puerto Pilcomayo, '+ddmm(c.at):c.k==='snih'?NACION+', estación automática Puerto Pilcomayo, '+ddmm(c.at)+' '+hora(c.at)+'. Dato sin validar.':'Prefectura Naval Argentina (Puerto Pilcomayo), parte de las '+hora(c.at)+' del '+ddmm(c.at)+(c.s?', difundido por '+c.s:'');
+const quienTxt=c=>c.k==='ina'?'Escala de Prefectura en Puerto Pilcomayo, publicada por el INA':c.k==='snih'?'Medición automática del '+NACION+', estación Puerto Pilcomayo':'Informado por la Prefectura Naval Argentina en Puerto Pilcomayo'+(c.s&&!c.sh?' (difundido por '+c.s+')':'');
+const fuenteTxt=c=>c.k==='ina'?'INA, serie diaria de la escala de Prefectura en Puerto Pilcomayo, '+ddmm(c.at):c.k==='snih'?NACION+', estación automática Puerto Pilcomayo, '+ddmm(c.at)+' '+hora(c.at)+'. Dato sin validar.':'Prefectura Naval Argentina (Puerto Pilcomayo), '+(c.sh?'último dato difundido por '+(c.s||'la prensa')+' el '+ddmm(c.at)+' (sin hora de medición)':'parte de las '+hora(c.at)+' del '+ddmm(c.at)+(c.s?', difundido por '+c.s:''));
 function difTxt(c){
  if(c.k==='snih'){const d1=c.prev?Math.round((c.h-c.prev.h)*100):null,d2=c.p24?Math.round((c.h-c.p24.h)*100):null,v=d=>d>0?'sube '+d+' cm':d<0?'baja '+(-d)+' cm':'sin cambios';let s='';
   if(d1!==null)s=v(d1)+' desde la lectura anterior ('+(c.prev.at.slice(11,16)==='00:00'?'medianoche':hora(c.prev.at))+')';
   if(d2!==null)s+=(s?' y ':'')+(d1&&Math.sign(d1)===Math.sign(d2)?Math.abs(d2)+' cm':v(d2))+' en 24 horas';
   return s?s[0].toUpperCase()+s.slice(1)+'.':''}
  if(!c.prev||c.prev.h==null)return c.t==='C'?'En ascenso.':c.t==='B'?'En descenso.':'';
- const p=c.prev,d=Math.round((c.h-p.h)*100),ref=p.k==='parte'?'el parte anterior ('+fmt(p.h)+' m, '+ddmm(p.at)+' '+hora(p.at)+')':p.k==='snih'?'la medición automática anterior ('+fmt(p.h)+' m, '+ddmm(p.at)+' '+hora(p.at)+')':p.at.slice(11,16)==='00:00'?'la lectura diaria del INA del '+ddmm(p.at)+' ('+fmt(p.h)+' m)':'la medición de Prefectura del '+ddmm(p.at)+' '+hora(p.at)+' ('+fmt(p.h)+' m)';
+ const p=c.prev,d=Math.round((c.h-p.h)*100),ref=p.k==='parte'?(p.sh?'el dato anterior de Prefectura ('+fmt(p.h)+' m, difundido el '+ddmm(p.at)+')':'el parte anterior ('+fmt(p.h)+' m, '+ddmm(p.at)+' '+hora(p.at)+')'):p.k==='snih'?'la medición automática anterior ('+fmt(p.h)+' m, '+ddmm(p.at)+' '+hora(p.at)+')':p.at.slice(11,16)==='00:00'?'la lectura diaria del INA del '+ddmm(p.at)+' ('+fmt(p.h)+' m)':'la medición de Prefectura del '+ddmm(p.at)+' '+hora(p.at)+' ('+fmt(p.h)+' m)';
  return d>0?'Sube '+d+' cm desde '+ref+'.':d<0?'Baja '+(-d)+' cm desde '+ref+'.':'Sin cambios desde '+ref+'.';
 }
 function spark(S){
@@ -615,7 +615,7 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
   const OK=CUR.k==='ina'?'INA':CUR.k==='snih'?'Nación':'Prefectura';
   pres.unshift(['Oficial · '+fmt(CUR.h),CUR.h]);
   if(CUR.k!=='ina'&&Math.abs(D.h-CUR.h)>.004)pres.splice(1,0,['INA '+(+D.at.slice(8,10))+'/'+(+D.at.slice(5,7))+' · '+fmt(D.h),D.h]);
-  $('hS').textContent='Oficial · '+OK;$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(CUR.h)+' m';$('hD').textContent=cuando(CUR);
+  $('hS').textContent='Oficial · '+OK;$('hS').style.background='#1f7a4d';$('hH').textContent=fmt(CUR.h)+' m';$('hD').textContent=CUR.sh?ddmm(CUR.at)+' · sin hora':cuando(CUR);
   $('big').innerHTML=fmt(CUR.h)+'<small> m</small>';
   $('trend').innerHTML='<span class="ofi">Dato oficial</span><br><span class="exp">'+esc(quienTxt(CUR))+' · '+cuando(CUR)+(CUR.k==='snih'?'. Dato automático, sin validar.':'')+(difTxt(CUR)?'<br>'+difTxt(CUR):'')+'</span>';
   $('when').textContent='';$('offi').hidden=true;
@@ -668,7 +668,7 @@ PUMPS.filter(p=>p.u).forEach(p=>{
 $('plist').innerHTML=PUMPS.map(p=>'<li><span>'+p.n+'</span><em>'+(p.u?'en el mapa (aprox.)':'sin ubicación publicada')+'</em></li>').join('');
 const PB=L.control({position:'topright'});PB.onAdd=()=>{const b=L.DomUtil.create('button','fsb');b.id='pumpb';b.type='button';b.setAttribute('aria-pressed','false');b.textContent='Bombas';L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(on){pumpLayer.addTo(map);$('defensas').open=true}else map.removeLayer(pumpLayer)};return b};PB.addTo(map);
 $('news').innerHTML=NEWS.slice().sort((a,b)=>{const k=n=>{const m=/^(\d\d)\/(\d\d)/.exec(n.f);return m?+m[2]*100+ +m[1]:0};return k(b)-k(a)}).map(n=>'<li><div class="who">'+(n.p==='py'?'<span class="tg py">Paraguay</span>':'')+'<b>'+n.w+'</b> · '+n.f+'</div>'+n.t+' '+(n.u?'<a href="'+n.u+'" target="_blank" rel="noopener">Fuente: '+n.s+'</a>':'<span class="fu">Fuente: '+n.s+'</span>')+'</li>').join('');
-function shareTxt(){const h=CUR?fmt(CUR.h)+' m (dato oficial, '+(CUR.k==='ina'?'INA, lectura diaria del '+ddmm(CUR.at):CUR.k==='snih'?'estación automática de Nación, '+ddmm(CUR.at)+' '+hora(CUR.at)+', sin validar':'Prefectura Naval Argentina, '+ddmm(CUR.at)+' '+hora(CUR.at))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
+function shareTxt(){const h=CUR?fmt(CUR.h)+' m (dato oficial, '+(CUR.k==='ina'?'INA, lectura diaria del '+ddmm(CUR.at):CUR.k==='snih'?'estación automática de Nación, '+ddmm(CUR.at)+' '+hora(CUR.at)+', sin validar':'Prefectura Naval Argentina, '+(CUR.sh?'dato difundido el '+ddmm(CUR.at):ddmm(CUR.at)+' '+hora(CUR.at)))+')':(D?fmt(D.h)+' m':'');return 'Río Paraguay en Puerto Pilcomayo: '+h+'. Mirá qué barrios de Clorinda están más expuestos a la crecida:'}
 $('share').addEventListener('click',async()=>{const url='https://rioclorinda.github.io',t=shareTxt();
  if(navigator.share){try{await navigator.share({title:'Río Paraguay en Clorinda',text:t,url});return}catch(e){if(e&&e.name==='AbortError')return}}
  const w=window.open('https://wa.me/?text='+encodeURIComponent(t+' '+url),'_blank');if(w)try{w.opener=null}catch(e){}
