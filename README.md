@@ -8,8 +8,9 @@ Mapa interactivo de exposición estimada a la crecida del río Paraguay en los b
 
 - La altura oficial del río en Puerto Pilcomayo, con sus niveles de alerta (5,35 m) y de evacuación (6,00 m).
 - Un simulador de altura: cómo cambia la exposición de cada barrio y sector a medida que sube el río.
-- Comparación con las mayores crecidas registradas (1983, 1992, 2019, 2014 y 1998).
+- Comparación con las mayores crecidas registradas (1983, 1992, 2016, 2019, 2014 y 1998).
 - Defensas y estaciones de bombeo de la ciudad, y los últimos comunicados oficiales.
+- Barrios con afectación informada (Municipio, Gobierno de Formosa, Cruz Roja y prensa, con fecha y fuente).
 - Teléfonos de emergencia y centros de evacuados informados.
 - El análisis se centra en el lado argentino. El lado paraguayo se puede ver como referencia aproximada.
 
@@ -29,7 +30,7 @@ Es una **estimación orientativa**. No confirma calles inundadas ni zonas segura
 
 ## Fuentes
 
-- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://www.hidraulica.gob.ar/nivhidr.php) · [Sistema Nacional de Información Hídrica](https://snih.hidricosargentina.gob.ar/) (dato automático, sin validar)
+- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://alerta.ina.gob.ar/a5/diario/reporte_diario) · [Sistema Nacional de Información Hídrica](https://snih.hidricosargentina.gob.ar/) (dato automático, sin validar)
 - Relieve: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 - Barrios: [ReNaBaP 2023](https://www.argentina.gob.ar/obras-publicas/sisu/renabap/mapa) (CC BY)
 - Mapa base: © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) · Imágenes satelitales © Esri
