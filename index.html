@@ -218,7 +218,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .card[open]>summary::after{content:"−"}
 .cb{padding:0 18px 16px}
 .cb p{margin:0 0 10px;font-size:14px}
-.hist{background:linear-gradient(#fff8f0,#fff);border-top:5px solid var(--hi)}
+.hist{background:#f7f9fa;border-top:4px solid var(--dark)}
 .hist>summary b{font-size:18px}
 .hh{font-size:14px;font-weight:800;margin:16px 0 6px;color:var(--deep)}
 .same{display:grid;gap:6px}
@@ -231,15 +231,42 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .keys li{margin:0 0 7px}
 .hnote{font-size:12.5px;color:var(--mut);margin:6px 0 0}
 @media(max-width:420px){.same div{grid-template-columns:78px 56px minmax(0,1fr);font-size:12.5px}}
-.hrow{display:grid;grid-template-columns:62px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
-.hrow .t{height:18px;background:#eef3f5;border-radius:5px;position:relative;overflow:hidden}
-.hrow .f{height:100%;border-radius:5px;background:#9fb1b8}
-.hrow b{text-align:right;font-variant-numeric:tabular-nums}
-.hrow.now{font-weight:800}.hrow.now .f{background:var(--hi)}
-.hrow.rec .f{background:#5f2a2d}
-.hgap{display:flex;gap:10px;align-items:baseline;margin:2px 0 10px}
-.hgap strong{white-space:nowrap;flex:none;font-size:34px;font-weight:800;color:var(--hi);line-height:1;letter-spacing:-.02em}
-.hgap span{font-size:13.5px;color:var(--ink);line-height:1.35}
+.hhero{margin:4px 0 6px}
+.hhero .hk{display:block;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.hhero strong{display:block;font-size:60px;font-weight:800;line-height:1;letter-spacing:-.035em;color:var(--dark);margin:8px 0 6px}
+.hhero strong small{font-size:26px;font-weight:700;letter-spacing:0;color:var(--dark)}
+.hhero p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.hhero p+p{margin-top:7px;font-size:13.5px;color:var(--mut)}
+.gauge{margin:0;max-width:620px}
+.gz{position:relative;height:423px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gr{position:absolute;left:0;top:0;bottom:0;width:44px;background:#f4f7f8;border-right:1px solid var(--line)}
+.gr i{position:absolute;right:0;width:5px;border-top:1px solid #a9bac1;font-style:normal}
+.gr i.h{width:9px}
+.gr i.m{width:13px;border-top-color:var(--mut)}
+.gr b{position:absolute;right:17px;top:-7px;font-size:11px;font-weight:600;line-height:1;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gw{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(rgba(47,143,179,.26),rgba(47,143,179,.10) 380px);border-top:2.5px solid var(--deep)}
+.gl{list-style:none;margin:0;padding:0}
+.gl li{position:absolute;left:44px;right:0;border-top:1.5px solid #9fb1b8}
+.gl li span{position:absolute;left:9px;bottom:2px;font-size:12px;line-height:1.15;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.gl li.sub{border-top-color:#86a2ae}
+.gl li.sub span{color:var(--mut)}
+.gl li.rec{border-top:2px solid var(--dark)}
+.gl li.rec span{font-weight:700;color:var(--dark)}
+.gl li.ref{border-top:1.5px dashed #7d929c}
+.gl li.ref span{color:var(--mut);font-size:11.5px}
+.gl li.now{border:0}
+.gl li.now span{left:auto;right:8px;bottom:auto;top:6px;padding:1px 4px;border-radius:4px;background:#cbe3ec;font-size:14px;font-weight:800;color:var(--deep);text-align:right}
+.gl li.now em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--dark);margin-top:2px}
+.gl li.now.up span{top:auto;bottom:6px;background:#fff}
+.gl li.b span{bottom:auto;top:3px}
+.gl li.x span{left:4px;padding:0 5px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.gg{position:absolute;right:14px;width:9px;border:2px solid var(--dark);border-left:0;border-radius:0 3px 3px 0}
+.gb{position:absolute;left:44px;right:0;background:#f7efef}
+.gg span{position:absolute;right:15px;top:50%;transform:translateY(-50%);text-align:right;white-space:nowrap;background:#f7efef;padding:3px 5px;border-radius:5px;font-size:11.5px;line-height:1.2;color:var(--mut)}
+.gg b{display:block;font-size:18px;font-weight:800;line-height:1.05;color:var(--dark)}
+.gg i{font-style:normal}
+.gg.nb span{background:#fff}
+.gauge figcaption{font-size:12px;color:var(--mut);margin:7px 0 0;line-height:1.4}
 .src{font-size:12px;color:var(--mut);margin:8px 0 0}
 .src a{color:var(--river)}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 12px}
@@ -262,9 +289,9 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
   <details class="card hist" id="historia" open>
    <summary><b>¿Qué tan grande es esta crecida?</b><small>Comparación con crecidas anteriores registradas en Puerto Pilcomayo</small></summary>
    <div class="cb">
-    <div class="hgap"><strong id="hgapN">2,02 m</strong><span id="hgapT"></span></div>
-    <h3 class="hh">Algunas de las mayores crecidas</h3>
-    <div id="hrows"></div>
+    <div class="hhero"><span class="hk" id="hgapK">Distancia al récord histórico</span><strong id="hgapN">—</strong><p id="hgapT">Cargando la altura oficial…</p><p id="hgapS"></p></div>
+    <h3 class="hh">Hoy, frente a algunas de las mayores crecidas</h3>
+    <figure class="gauge"><div class="gz" id="gauge"></div><figcaption>Escala de Puerto Pilcomayo. La franja celeste es la altura del río hoy; cada línea marca el pico de una crecida anterior.</figcaption></figure>
     <h3 class="hh">El mismo día, en otros años</h3>
     <div class="same" id="same"></div>
     <h3 class="hh">Claves para entender</h3>
@@ -623,8 +650,8 @@ fetch('data/nivel.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(J
  if(A&&A.puntos&&A.puntos.length){const av=$('aviso');av.hidden=false;
   av.innerHTML='<b class="t">'+esc(A.titulo||'Situación del río')+'</b><ul>'+A.puntos.map(t=>'<li>'+md(t.replace(/\{h\}/g,fmt(CUR.h)))+'</li>').join('')+'</ul>'}
  $('pre').innerHTML=pres.map(([l,v])=>'<button data-v="'+v+'">'+l+'</button>').join('');
- spark(J.serie);set(ini);hist(CUR.h,CUR.k==='pna'?'el último valor oficial':'la altura oficial más reciente ('+fmt(CUR.h)+' m)');
-}).catch(()=>{$('stale').textContent='No se pudo cargar la altura oficial. Revisá la conexión y volvé a cargar la página. Mientras tanto, el mapa muestra una simulación con '+fmt(H)+' m, no la altura real.';set(H)});
+ spark(J.serie);set(ini);hist(CUR.h);
+}).catch(()=>{$('stale').textContent='No se pudo cargar la altura oficial. Revisá la conexión y volvé a cargar la página. Mientras tanto, el mapa muestra una simulación con '+fmt(H)+' m, no la altura real.';set(H);hist(null,'No se pudo cargar la altura oficial, así que no se muestra la comparación con hoy.')});
 fetch('dem.json').then(r=>r.json()).then(s=>{const b=atob(s);G=new Uint8Array(b.length);for(let i=0;i<b.length;i++)G[i]=b.charCodeAt(i);
  IN=new Uint8Array(GW*GH);for(let y=0;y<GH;y++){const la=N0+(S0-N0)*(y+.5)/GH;for(let x=0;x<GW;x++)IN[y*GW+x]=inRing(la,W0+(E0-W0)*(x+.5)/GW)?1:0}
  paint()});
@@ -639,7 +666,7 @@ const SAMEH={"12-10":[7.18,7.04],"12-11":[7.18,7.21],"12-12":[7.16,7.21],"12-13"
 function dayNow(){const t=(CUR&&CUR.at)||(D&&D.at);return t?t.slice(0,10):''}
 function sameDay(hoy){
  const f=dayNow(),k=f.slice(5),box=$('same'),hh=box.previousElementSibling;
- if(!SAMEH[k]){box.hidden=true;if(hh)hh.hidden=true;return}
+ if(hoy==null||!SAMEH[k]){box.hidden=true;if(hh)hh.hidden=true;return}
  box.hidden=false;if(hh)hh.hidden=false;
  const [v1,v2]=SAMEH[k],mm=+k.slice(0,2),dd=+k.slice(3),ene=mm===1,y1=ene?1983:1982,y2=ene?2016:2015,mes=ene?' ene ':' dic ';
  const dias=Math.round((Date.UTC(2016,0,1)-Date.UTC(y2,mm-1,dd))/864e5),cmp=(x,y)=>fmt(Math.abs(x-y))+' m '+(x>=y?'más alto':'más bajo');
@@ -650,15 +677,36 @@ function sameDay(hoy){
   +'<div class="hoy"><span>'+dd+mes+f.slice(0,4)+'</span><strong>'+fmt(hoy)+' m</strong><em>Hoy el río está '+cmp(hoy,v2)+' que el mismo día de '+y2+' y '+cmp(hoy,v1)+' que en '+y1+'.</em></div>';
 }
 function riseKey(hoy){const f=dayNow(),el=$('kRise');if(!el||!f)return;const y=+f.slice(0,4),m=+f.slice(5,7),d=+f.slice(8,10),n=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,10,21))/864e5),M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];el.innerHTML='<b>Subió muy rápido:</b> el río aumentó '+fmt(hoy-2.42)+' m en '+n+' días, de 2,42 m el 21 de noviembre a '+fmt(hoy)+' m el '+d+' de '+M[m-1]+'.'}
-function hist(hoy,lab){
- const rows=[['Hoy',hoy,lab,1]].concat(REC.map(([y,v,d],i)=>[y,v,d,0,i===0]));
- const mx=10;
- $('hrows').innerHTML=rows.sort((a,b)=>b[1]-a[1]).map(([y,v,d,now,rec])=>'<div class="hrow'+(now?' now':'')+(rec?' rec':'')+'"><span>'+y+'</span><div class="t" title="'+(now?d:'Máximo del '+d)+'"><div class="f" style="width:'+(v/mx*100).toFixed(1)+'%"></div></div><b>'+fmt(v)+' m</b></div>').join('');
- const g=REC[0][1]-hoy,beat=REC.filter(r=>r[1]<hoy).map(r=>r[0]);
- $('hgapN').textContent=fmt(Math.abs(g))+' m';
- $('hgapT').textContent=(g>0?'por debajo del récord de 1983 (9,22 m)':'por encima del récord de 1983 (9,22 m)')+', tomando '+lab+'.'+(beat.length?' Ya superó '+(beat.length>1?'los picos de '+beat.slice(0,-1).join(', ')+' y '+beat[beat.length-1]:'el pico de '+beat[0])+'.':' Todavía no superó ninguno de los picos de la lista.');
+function cmT(c){return c>=100?fmt(c/100)+'\u00a0m':c+'\u00a0cm'}
+function gauge(hoy){
+ const el=$('gauge');if(!el)return;
+ const R=REC[0][1],tp=Math.max(9.6,hoy!=null?Math.ceil((hoy+(hoy>R?.6:.35))*2)/2:0),bt=Math.min(5,hoy!=null?Math.floor((hoy-.45)*2)/2:5),rg=tp-bt,px=Math.max(360,Math.round(rg*92)),y=v=>((tp-v)/rg*100).toFixed(2)+'%',q=t=>String(t).replace(/"/g,'&quot;');
+ el.style.height=px+'px';
+ let s='<div class="gr" aria-hidden="true">';
+ for(let i=Math.ceil(bt*10-1e-9);i<=Math.floor(tp*10+1e-9);i++){const v=i/10,m=i%10===0,k=m?'m':i%5===0?'h':'';s+='<i'+(k?' class="'+k+'"':'')+' style="top:'+y(v)+'">'+(m&&v>bt+.15&&v<tp-.15&&(hoy==null||Math.abs(hoy-v)*px/rg>9)?'<b>'+v+' m</b>':'')+'</i>'}
+ s+='</div>';
+ const c=hoy!=null?Math.round((R-hoy)*100):null,tight=c>0&&(R-hoy)/rg*px<44;
+ if(c>0&&c<=150)s+='<div class="gb" aria-hidden="true" style="top:'+y(R)+';height:'+((R-hoy)/rg*100).toFixed(2)+'%"></div>';
+ if(hoy!=null)s+='<div class="gw" aria-hidden="true" style="top:'+y(hoy)+'"></div>';
+ const ev=(D&&D.evac)||6,al=(D&&D.alert)||5.35,it=REC.map(([yr,v,d],i)=>({v,c:i?(hoy!=null&&v<=hoy?'sub':''):'rec',t:'<b>'+yr+'</b> · '+fmt(v)+' m'+(i?'':' · récord'),ti:'Pico del '+d}));
+ it.push({v:ev,c:'ref',t:'Evacuación · '+fmt(ev)+' m'},{v:al,c:'ref',t:'Alerta · '+fmt(al)+' m'});
+ if(hoy!=null)it.push({v:hoy,c:'now'+(c<0?' up':''),t:'<b>Hoy</b> · '+fmt(hoy)+' m'+(tight?'<em>'+cmT(c)+' para el récord</em>':c===0?'<em>igual al récord</em>':c<0?'<em>'+cmT(-c)+' sobre el récord</em>':''),ti:CUR?fuenteTxt(CUR):''});
+ const Y=v=>(tp-v)/rg*px,ys=hoy!=null?Y(hoy):-99;it.forEach(o=>{if(!o.c.indexOf('now'))return;const yo=Y(o.v);if((ys+3>yo-17&&ys<yo-1)||(c<0&&hoy>o.v&&yo-ys<20)){const lo=it.filter(z=>z.c.indexOf('now')&&z.v<o.v).sort((a,b)=>b.v-a.v)[0];o.c+=hoy>o.v&&(!lo||Y(o.v)+18<Y(lo.v)-17)?' b':' x'}});
+ s+='<ol class="gl" aria-label="Altura del río hoy y picos de crecidas anteriores, de mayor a menor">'+it.sort((a,b)=>b.v-a.v||(a.c.indexOf('now')===0?-1:b.c.indexOf('now')===0?1:0)).map(o=>'<li class="'+o.c+'" style="top:'+y(o.v)+'"'+(o.ti?' title="'+q(o.ti)+'"':'')+'><span>'+o.t+'</span></li>').join('')+'</ol>';
+ if(c>0)s+='<div class="gg'+(c>150?' nb':'')+'" aria-hidden="true" style="top:'+y(R)+';height:'+((R-hoy)/rg*100).toFixed(2)+'%">'+(tight?'':'<span><b>'+cmT(c)+'</b><i>para el récord</i></span>')+'</div>';
+ el.innerHTML=s;
+}
+function hist(hoy,msg){
+ gauge(hoy);
+ if(hoy==null){$('hgapK').textContent='Distancia al récord histórico';$('hgapN').textContent='—';$('hgapT').textContent=msg||'';$('hgapS').textContent='';$('histmini').textContent='Ver récords';sameDay(null);return}
+ const R=REC[0][1],c=Math.round((R-hoy)*100),beat=REC.filter(r=>r[1]<hoy).map(r=>r[0]),up=REC.filter(r=>r[1]>hoy),nx=up.length>1?up[up.length-1]:null;
+ const lab=CUR&&CUR.k==='pna'?'el último valor oficial':'la altura oficial más reciente',lst=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:a[0];
+ $('hgapK').textContent=c>0?'Distancia al récord histórico':c<0?'Por encima del récord histórico':'Récord histórico';
+ $('hgapN').innerHTML=c?(Math.abs(c)>=100?fmt(Math.abs(c)/100)+'<small> m</small>':Math.abs(c)+'<small> cm</small>'):fmt(hoy)+'<small> m</small>';
+ $('hgapT').textContent=c>0?'le faltan al río para igualar el récord de 1983 (9,22\u00a0m).':c<0?'por encima del récord de 1983 (9,22\u00a0m): el río nunca había llegado tan alto en los registros de Puerto Pilcomayo.':'El río igualó el récord de 1983, la mayor altura en los registros de Puerto Pilcomayo.';
+ $('hgapS').textContent='Con '+fmt(hoy)+'\u00a0m, '+lab+', '+(beat.length?'ya superó '+(beat.length>1?'los picos de ':'el pico de ')+lst(beat)+'.':'todavía está por debajo de los picos de la lista.')+(nx?' El próximo, el de '+nx[0]+' ('+fmt(nx[1])+'\u00a0m), está '+cmT(Math.round((nx[1]-hoy)*100))+' más arriba.':'');
  sameDay(hoy);riseKey(hoy);if(CUR)$('hsrc').textContent=fuenteTxt(CUR);
- $('histmini').textContent='A '+fmt(Math.max(0,g))+' m del récord';
+ $('histmini').textContent=c>0?'A '+cmT(c)+' del récord':c<0?'Superó el récord':'Igualó el récord';
 }
 const pumpLayer=L.layerGroup();
 PUMPS.filter(p=>p.u).forEach(p=>{
@@ -675,7 +723,7 @@ $('share').addEventListener('click',async()=>{const url='https://rioclorinda.git
  if(!w){try{await navigator.clipboard.writeText(t+' '+url);const d=document.createElement('div');d.className='toastb';d.textContent='Enlace copiado. Pegalo en WhatsApp.';document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}catch(e){location.href='https://wa.me/?text='+encodeURIComponent(t+' '+url)}}
 });
 $('histbtn').addEventListener('click',e=>{e.preventDefault();const s=$('historia');s.open=true;const as=document.querySelector('aside');if(innerWidth>900)as.scrollTo({top:s.offsetTop-as.offsetTop-8,behavior:'smooth'});else s.scrollIntoView({behavior:'smooth',block:'start'})});
-hist(H,'la altura actual');
+hist(null,'Cargando la altura oficial…');
 
 }
 </script>
