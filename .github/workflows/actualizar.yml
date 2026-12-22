@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "17,47 * * * *"   # respaldo: GitHub suele demorarlo horas o saltearlo
+    - cron: "*/10 * * * *"   # respaldo: GitHub suele demorarlo o saltearlo; se pide cada 10 min para que corra más seguido
   push:
     branches: [main]
     paths: [".github/workflows/actualizar.yml", "scripts/actualizar.py"]
