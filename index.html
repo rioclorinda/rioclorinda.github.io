@@ -303,11 +303,11 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
      <li id="kRise"><b>Subió muy rápido:</b> el río aumentó casi 5 metros en 20 días.</li>
      <li><b>Llegó temprano en el año:</b> la mayoría de las grandes crecidas tuvieron su pico entre mayo y julio. En 1982 y en 2015 el río ya estaba alto en diciembre, como ahora, y siguió subiendo durante semanas.</li>
      <li><b>Es un nivel poco frecuente:</b> según los valores de referencia del INA, el río supera los 6,89 m apenas el 5% del tiempo.</li>
-     <li><b>Todavía no llegó al máximo:</b> el 19/12, Juan Borus, del INA, ubicó esta crecida entre las siete más importantes registradas y dijo que aún no alcanzó su pico.</li>
+     <li><b>Todavía no hay un pico confirmado:</b> según Meteored, que cita el parte del INA del 29/12, el río estaría en unos 9,84 m el 31/12 y en 9,60 m el 6/1. Es un pronóstico, no una medición.</li>
      <li><b>Una diferencia con 1983:</b> el sistema de defensas de la ciudad se levantó a partir de aquella crecida.</li>
     </ul>
     <p class="hnote">Estas comparaciones ayudan a dimensionar la crecida, pero no son un pronóstico: cada año depende de las lluvias en toda la cuenca.</p>
-    <p class="src">Fuentes: registro histórico del <a href="https://alerta.ina.gob.ar/a5/diario/reporte_diario" target="_blank" rel="noopener">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <span id="hsrc">ver el dato oficial arriba</span> · Juan Borus (INA) en <a href="https://conclusion.com.ar/info-general/inundaciones-en-formosa-vecinos-cortaron-una-ruta-en-clorinda-para-reclamar-asistencia-y-obras-hidricas/12/2026" target="_blank" rel="noopener">Conclusión</a>, 19/12/2026 · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
+    <p class="src">Fuentes: registro histórico del <a href="https://alerta.ina.gob.ar/a5/diario/reporte_diario" target="_blank" rel="noopener">INA</a> (escala de Prefectura en Puerto Pilcomayo) · altura de hoy: <span id="hsrc">ver el dato oficial arriba</span> · pronóstico: <a href="https://www.meteored.com.ar/noticias/prediccion/fin-de-ano-bajo-el-agua-se-agravan-las-inundaciones-en-el-nea-y-litoral-con-pronostico-de-mas-lluvias-y-nuevas-crecidas.html" target="_blank" rel="noopener">Meteored</a> (parte del INA del 29/12) · defensas: Plan Estratégico de Desarrollo Local de Clorinda, 2007.</p>
    </div>
   </details>
   <details class="card" id="defensas">
@@ -576,7 +576,7 @@ function render(){
   const hi=list.filter(o=>zb(o.i)===0).length,af=list.filter(o=>repOf(o.z.n)&&repOf(o.z.n).e==='afectado').length,rg=list.filter(o=>repOf(o.z.n)&&repOf(o.z.n).e!=='afectado').length;
   return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(af?'#8e1220':hi?CAT[0][1]:rg?'#b45309':CAT[3][1])+'">'+(af?af+(af>1?' afectados':' afectado'):hi?hi+' en alta':rg?rg+' en riesgo':'Ninguno en alta')+'</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=zb(i);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>'+(c===4?'Sin defensas: alta desde ':'Alta desde ')+fmt(Math.max(0,(z.b-10-AJ)/10))+' m</small>'+(repOf(z.n)?'<small class="rep"><b>'+ELAB[repOf(z.n).e]+'</b> según lo informado ('+repOf(z.n).f+')</small>':'')+'</span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
  const now=(CUR&&CUR.h)||(D&&D.h)||0,sm=$('sim');
- if(!now)sm.hidden=true;else if(H>9.22){sm.hidden=false;sm.className='hi';sm.innerHTML='<b>Escenario hipotético: '+fmt(H)+' m</b>El río nunca llegó a esta altura (récord: 9,22 m en 1983). Hoy está en '+fmt(now)+' m.'}
+ if(!now)sm.hidden=true;else if(H>Math.max(9.22,now)+.04){const rc=Math.max(9.22,now);sm.hidden=false;sm.className='hi';sm.innerHTML='<b>Escenario hipotético: '+fmt(H)+' m</b>El río nunca llegó a esta altura (máximo registrado hasta hoy: '+fmt(rc)+' m). Hoy está en '+fmt(now)+' m.'}
  else if(H>now+.04){sm.hidden=false;sm.className='';sm.innerHTML='<b>Simulación: '+fmt(H)+' m</b>No es la situación actual. Hoy el río está en '+fmt(now)+' m.'}
  else sm.hidden=true;
  if(curPop&&map.hasLayer(curPop.p))curPop.p.setContent(ficha(curPop.i));
